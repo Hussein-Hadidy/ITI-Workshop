@@ -102,15 +102,25 @@ if (regForm) {
     if (!first) {
       showError("firstNameError", "First name is required");
       hasError = true;
+    } else if (!isValidName(first)) {
+      showError("firstNameError", "First name contains invalid characters");
+      hasError = true;
     }
 
     if (!last) {
       showError("lastNameError", "Last name is required");
       hasError = true;
+    } else if (!isValidName(last)) {
+      showError("lastNameError", "Last name contains invalid characters");
+      hasError = true;
     }
 
     if (!user) {
       showError("usernameError", "Username is required");
+      hasError = true;
+    }
+    else if (!isValidName(user)) {
+      showError("usernameError", "Username contains invalid characters");
       hasError = true;
     }
 
