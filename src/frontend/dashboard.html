@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>Project <span>Cal</span></h2>
+  <p class="role">ADMINISTRATOR</p>
+
+  <div class="user">
+    <div class="avatar">B</div>
+    <div>
+      <p>Bob Martinez</p>
+      <small>Standard User</small>
+    </div>
+    <button class="logout-btn" onclick="logout()" title="Logout">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="menu">
+    <div class="active">Dashboard</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <h2>Dashboard</h2>
+
+  <div class="card">
+
+    <div class="header">
+      <h3>All Events</h3>
+      <div>
+        <span>FILTER BY DATE</span>
+        <input type="date" id="filterDate">
+      </div>
+    </div>
+
+    <div id="events"></div>
+
+  </div>
+</div>
+
+<!-- COMMENT MODAL -->
+<div class="modal" id="commentModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <textarea id="commentText" placeholder="your comment"></textarea>
+    <button onclick="submitComment()">Submit</button>
+  </div>
+</div>
+
+<!-- COMMENTS PANEL (Show All Comments) -->
+<div class="comments-panel" id="commentsPanel">
+  <div class="comments-panel-content">
+    <div class="comments-panel-header">
+      <h3 id="commentsPanelTitle">CommentsForAllUsers</h3>
+      <button class="panel-close" onclick="closeCommentsPanel()">&#x2715;</button>
+    </div>
+    <div class="comments-panel-list" id="commentsPanelList"></div>
+  </div>
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>

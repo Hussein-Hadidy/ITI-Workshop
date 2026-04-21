@@ -22,14 +22,44 @@ function clearErrors(ids) {
 }
 
 /* =========================
-   STORAGE
+   API CONFIG
 ========================= */
-function getUsers() {
-  return JSON.parse(localStorage.getItem("users")) || [];
+const API_BASE = 'http://localhost:3000/api';
+
+/* =========================
+   API FUNCTIONS
+========================= */
+async function registerUser(data) {
+  const response = await fetch(`${API_BASE}/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(data)
+  });
+  return response.json();
 }
 
-function saveUsers(users) {
-  localStorage.setItem("users", JSON.stringify(users));
+async function loginUser(data) {
+  const response = await fetch(`${API_BASE}/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(data)
+  });
+  return response.json();
+}
+
+async function logoutUser() {
+  const token = localStorage.getItem('token');
+  const response = await fetch(`${API_BASE}/logout`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`
+    }
+  });
+  return response.json();
 }
 
 /* =========================
@@ -38,7 +68,7 @@ function saveUsers(users) {
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
-  loginForm.addEventListener("submit", function (e) {
+  loginForm.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     clearErrors(["loginUserError", "loginPassError"]);
@@ -60,15 +90,18 @@ if (loginForm) {
 
     if (hasError) return;
 
-    const users = getUsers();
-    const found = users.find(u => u.username === user && u.password === pass);
-
-    if (!found && !(user === "admin" && pass === "1234")) {
-      showError("loginPassError", "Invalid username or password");
-      return;
+    try {
+      const result = await loginUser({ username: user, password: pass });
+      if (result.token) {
+        localStorage.setItem('token', result.token);
+        alert("Login successful!");
+        // Optionally redirect to dashboard or main page
+      } else {
+        showError("loginPassError", result.message || "Login failed");
+      }
+    } catch (error) {
+      showError("loginPassError", "Network error");
     }
-
-    alert("Login successful!");
   });
 }
 
@@ -78,7 +111,7 @@ if (loginForm) {
 const regForm = document.getElementById("registerForm");
 
 if (regForm) {
-  regForm.addEventListener("submit", function (e) {
+  regForm.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     clearErrors([
@@ -150,17 +183,23 @@ if (regForm) {
 
     if (hasError) return;
 
-    const users = getUsers();
-
-    if (users.find(u => u.email === email)) {
-      showError("emailError", "Email already exists");
-      return;
+    try {
+      const result = await registerUser({
+        username: user,
+        firstName: first,
+        lastName: last,
+        email,
+        password: pass,
+        confirmPassword: confirm
+      });
+      if (result.error) {
+        showError("emailError", result.error); // or general error
+      } else {
+        alert("Account created successfully!");
+        regForm.reset();
+      }
+    } catch (error) {
+      showError("emailError", "Network error");
     }
-
-    users.push({ username: user, email, password: pass });
-    saveUsers(users);
-
-    alert("Account created successfully!");
-    regForm.reset();
   });
 }
