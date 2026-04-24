@@ -9,23 +9,37 @@ function render(list) {
     const div = document.createElement("div");
     div.className = "event";
 
-    div.innerHTML = `
-      <div class="event-left">
-        <div class="date-box">
-          <b>${e.date.split("-")[2]}</b><br>
-          ${e.date.split("-")[1]}
-        </div>
-        <div>
-          <b>${e.description}</b><br>
-          ${e.time}
-        </div>
-      </div>
+    let year = "", month = "", day = "";
+    if (e.date) {
+      const parts = e.date.split("-");
+      if (parts.length === 3) {
+        year = parts[0];
+        const mIndex = parseInt(parts[1], 10) - 1;
+        const mNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        month = mNames[mIndex] || parts[1];
+        day = parts[2];
+      }
+    }
 
-      <div class="actions">
-        <button onclick="openModal('${e.eventId}')">COMMENT</button>
-        <button onclick="showComments('${e.eventId}')">SHOW ALL COMMENTS</button>
-      </div>
-    `;
+    const eventId = e.id || e.eventId;
+    const title = e.title || e.description;
+
+    div.innerHTML =
+      '<div class="event-left">' +
+        '<div class="date-box">' +
+          '<b class="date-day">'      + day   + '</b>' +
+          '<span class="date-month">' + month + '</span>' +
+          '<span class="date-year">'  + year  + '</span>' +
+        '</div>' +
+        '<div class="event-info">' +
+          '<b> ' + title + '</b>' +
+          '<div class="event-time"> ' + e.time + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="actions">' +
+        '<button class="btn-action btn-comment"       onclick="openModal(\''    + eventId + '\')">COMMENT</button>' +
+        '<button class="btn-action btn-show-comments" onclick="showComments(\'' + eventId + '\')">SHOW ALL COMMENTS</button>' +
+      '</div>';
 
     container.appendChild(div);
   });
