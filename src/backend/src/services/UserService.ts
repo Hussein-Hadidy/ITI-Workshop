@@ -131,7 +131,7 @@ export const UserService = {
   ): Promise<UserWithAvailabilityDTO[]> {
     const users = await User.find({ role: UserRole.User }).select('-password');
     const busyEvents = await Event.find({
-      date: new Date(`${date}T00:00:00`),
+      date: new Date(`${date}T00:00:00Z`),
       time,
     });
     const busyIds = new Set<string>();
