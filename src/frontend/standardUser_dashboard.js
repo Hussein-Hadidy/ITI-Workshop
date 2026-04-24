@@ -1,9 +1,4 @@
-const events = [
-  { id: 1, title: "Q2 Planning Meeting", date: "2026-04-04", time: "09:00" },
-  { id: 2, title: "Product Demo Day", date: "2026-04-10", time: "14:00" },
-  { id: 3, title: "Security Training", date: "2026-04-15", time: "10:00" },
-  { id: 4, title: "UX Review Session", date: "2026-04-22", time: "13:00" }
-];
+let events = [];
 
 const container = document.getElementById("events");
 
@@ -21,14 +16,14 @@ function render(list) {
           ${e.date.split("-")[1]}
         </div>
         <div>
-          <b>${e.title}</b><br>
+          <b>${e.description}</b><br>
           ${e.time}
         </div>
       </div>
 
       <div class="actions">
-        <button onclick="openModal(${e.id})">COMMENT</button>
-        <button onclick="showComments(${e.id})">SHOW ALL COMMENTS</button>
+        <button onclick="openModal('${e.eventId}')">COMMENT</button>
+        <button onclick="showComments('${e.eventId}')">SHOW ALL COMMENTS</button>
       </div>
     `;
 
@@ -36,7 +31,34 @@ function render(list) {
   });
 }
 
-render(events);
+async function fetchEvents() {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  try {
+    const response = await fetch(API_EVENTS, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (response.ok) {
+      events = await response.json();
+      render(events);
+    } else {
+      console.error("Failed to fetch events:", response.statusText);
+    }
+  } catch (error) {
+    console.error("Error fetching events:", error);
+  }
+}
+
+fetchEvents();
 
 /* FILTER */
 document.getElementById("filterDate").addEventListener("change", function () {
@@ -65,12 +87,12 @@ function submitComment() {
     return;
   }
 
-  const user = JSON.parse(localStorage.getItem("currentUser"));
+  const userEmail = localStorage.getItem("email") || "guest";
   const comments = JSON.parse(localStorage.getItem("comments")) || [];
 
   comments.push({
     eventId: currentEvent,
-    user: user ? user.username : "guest",
+    user: userEmail,
     text
   });
 
@@ -80,7 +102,7 @@ function submitComment() {
 
 /* SHOW ALL COMMENTS PANEL */
 function showComments(id) {
-  const event = events.find(e => e.id === id);
+  const event = events.find(e => e.eventId === id);
   const comments = JSON.parse(localStorage.getItem("comments")) || [];
   const list = comments.filter(c => c.eventId === id);
 

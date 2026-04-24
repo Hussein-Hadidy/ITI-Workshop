@@ -86,7 +86,8 @@ if (loginForm) {
         localStorage.setItem('userId', result.userId);
         localStorage.setItem('userEmail', result.email);
         alert("Login successful! Redirecting to dashboard...");
-        window.location.href = "dashboard.html";
+        // TODO: check for role (admin , standardUser)
+        window.location.href = "standardUser_dashboard.html";
       } else {
         showError("loginPassError", result.message || "Login failed");
       }
