@@ -66,10 +66,3 @@ export interface AuthResponseDTO {
   email: string;
   token: string;
 }
-
-export interface UserWithAvailabilityDTO {
-  userId: string;
-  username: string;
-  email: string;
-  isAvailable: boolean;
-}
