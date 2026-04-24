@@ -1,6 +1,5 @@
 import express from 'express';
 import cors from 'cors';
-import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import authRoutes from './routes/auth.routes';
 import eventRoutes from './routes/event.routes';
@@ -15,9 +14,6 @@ export function createApp(): express.Express {
   app.use(express.json());
 
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
-  app.get('/openapi.json', (_req, res) => res.json(openApiSpec));
-
-  app.use(helmet());
 
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
