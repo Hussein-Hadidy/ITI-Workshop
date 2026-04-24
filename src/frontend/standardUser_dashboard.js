@@ -175,33 +175,51 @@ async function submitComment() {
 }
 
 /* SHOW ALL COMMENTS PANEL */
-function showComments(id) {
-  const event = events.find(e => e.eventId === id);
-  const comments = JSON.parse(localStorage.getItem("comments")) || [];
-  const list = comments.filter(c => c.eventId === id);
+async function showComments(id) {
+  const token = localStorage.getItem("token");
+  if (!token) return;
 
   const panel = document.getElementById("commentsPanel");
   const panelTitle = document.getElementById("commentsPanelTitle");
   const panelList = document.getElementById("commentsPanelList");
 
-  panelTitle.textContent = `CommentsForAllUsers`;
-  panelList.innerHTML = "";
-
-  if (list.length === 0) {
-    panelList.innerHTML = `<p style="color:#888; padding: 10px;">No comments yet.</p>`;
-  } else {
-    list.forEach(c => {
-      const card = document.createElement("div");
-      card.className = "comment-card";
-      card.innerHTML = `
-        <div class="comment-username">${c.user} <span class="comment-label">(username)</span></div>
-        <div class="comment-text">${c.text} <span class="comment-label">(comment)</span></div>
-      `;
-      panelList.appendChild(card);
-    });
-  }
-
+  panelTitle.textContent = `User Comments`;
+  panelList.innerHTML = `<p style="color:#888; padding: 10px;">Loading comments...</p>`;
   panel.style.display = "block";
+
+  try {
+    const response = await fetch(`${API_COMMENT}?eventId=${id}`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (response.ok) {
+      const list = await response.json();
+      panelList.innerHTML = "";
+
+      if (list.length === 0) {
+        panelList.innerHTML = `<p style="color:#888; padding: 10px;">No comments yet.</p>`;
+      } else {
+        list.forEach(c => {
+          const card = document.createElement("div");
+          card.className = "comment-card";
+          card.innerHTML = `
+            <div class="comment-username">${c.createdBy} <span class="comment-label">(username)</span></div>
+            <div class="comment-text">${c.text} <span class="comment-label">(comment)</span></div>
+          `;
+          panelList.appendChild(card);
+        });
+      }
+    } else {
+      panelList.innerHTML = `<p style="color:red; padding: 10px;">Failed to load comments.</p>`;
+    }
+  } catch (error) {
+    console.error("Error fetching comments:", error);
+    panelList.innerHTML = `<p style="color:red; padding: 10px;">Network error.</p>`;
+  }
 }
 
 function closeCommentsPanel() {
