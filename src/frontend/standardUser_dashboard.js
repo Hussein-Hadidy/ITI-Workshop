@@ -232,6 +232,7 @@ function logout() {
   window.location.href = "login.html";
 }
 
+// Close comment modal and comments panel when clicking outside of them For better UX
 window.onclick = function(event) {
   const modal = document.getElementById("commentModal");
   const panel = document.getElementById("commentsPanel");
