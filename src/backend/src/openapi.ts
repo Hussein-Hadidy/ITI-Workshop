@@ -99,6 +99,24 @@ export const openApiSpec = {
           },
         },
       },
+      AddCommentRequest: {
+        type: 'object',
+        required: ['eventId', 'userId', 'text'],
+        properties: {
+          eventId: { type: 'string', example: '65fd0a1b2c3d4e5f67890abc' },
+          userId: { type: 'string', example: '65fd0a1b2c3d4e5f67890abd' },
+          text: { type: 'string', example: 'LGTM' },
+        },
+      },
+      CommentResponse: {
+        type: 'object',
+        properties: {
+          commentId: { type: 'string' },
+          text: { type: 'string' },
+          eventId: { type: 'string' },
+          createdBy: { type: 'string', description: 'Username of the comment author' },
+        },
+      },
     },
   },
   paths: {
@@ -292,6 +310,102 @@ export const openApiSpec = {
           },
           '409': {
             description: 'One or more users are not available at this time',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+        },
+      },
+    },
+    '/api/comments': {
+      post: {
+        tags: ['Comments'],
+        summary: 'Add a comment on an event',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': { schema: { $ref: '#/components/schemas/AddCommentRequest' } },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Comment created',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/CommentResponse' } },
+            },
+          },
+          '400': {
+            description: 'Validation error',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+          '401': {
+            description: 'Missing or invalid token',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+          '403': {
+            description: 'Not invited to this event',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+          '404': {
+            description: 'Event not found',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+        },
+      },
+      get: {
+        tags: ['Comments'],
+        summary: 'List comments on an event',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'eventId',
+            in: 'query',
+            required: true,
+            schema: { type: 'string' },
+            example: '65fd0a1b2c3d4e5f67890abc',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'List of comments sorted by creation time ascending',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/CommentResponse' },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Missing or invalid eventId',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+          '401': {
+            description: 'Missing or invalid token',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+          '403': {
+            description: 'Not invited to this event',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+          '404': {
+            description: 'Event not found',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
