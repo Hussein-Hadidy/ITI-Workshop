@@ -5,6 +5,7 @@ import swaggerUi from 'swagger-ui-express';
 import authRoutes from './routes/auth.routes';
 import eventRoutes from './routes/event.routes';
 import userRoutes from './routes/user.routes';
+import commentRoutes from './routes/comment.routes';
 import { openApiSpec } from './openapi';
 
 export function createApp(): express.Express {
@@ -25,6 +26,7 @@ export function createApp(): express.Express {
   app.use('/api', authRoutes);
   app.use('/api', eventRoutes);
   app.use('/api', userRoutes);
+  app.use('/api', commentRoutes);
 
   return app;
 }

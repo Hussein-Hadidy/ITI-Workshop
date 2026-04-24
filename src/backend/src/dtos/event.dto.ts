@@ -38,6 +38,28 @@ export const createEventSchema = z
 
 export type CreateEventDTO = z.infer<typeof createEventSchema>;
 
+export const eventFilterSchema = z.object({
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be YYYY-MM-DD')
+    .optional(),
+  time: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/, 'time must be HH:MM')
+    .optional(),
+  users: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v.split(',').filter(Boolean) : undefined)),
+});
+
+export type EventFilterDTO = z.infer<typeof eventFilterSchema>;
+
+export interface EventCommentDTO {
+  text: string;
+  username: string;
+}
+
 export interface EventResponseDTO {
   eventId: string;
   description: string;
@@ -45,4 +67,5 @@ export interface EventResponseDTO {
   time: string;
   createdBy: string;
   invitedUsers: UserResponseDTO[];
+  comments: EventCommentDTO[];
 }

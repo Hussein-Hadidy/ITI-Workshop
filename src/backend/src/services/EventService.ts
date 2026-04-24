@@ -1,11 +1,15 @@
-import { Event } from '../models/Event';
+import { FilterQuery } from 'mongoose';
+import { Event, EventDoc } from '../models/Event';
 import { User, UserRole } from '../models/User';
-import { UserService } from './UserService';
+import { Comment } from '../models/Comment';
+import { TokenPayload, UserService } from './UserService';
 import { HttpError, validate } from './errors';
 import {
   CreateEventDTO,
+  EventCommentDTO,
   EventResponseDTO,
   createEventSchema,
+  eventFilterSchema,
 } from '../dtos/event.dto';
 
 export const EventService = {
@@ -40,7 +44,7 @@ export const EventService = {
       });
     }
 
-    const eventDate = new Date(`${dto.date}T00:00:00`);
+    const eventDate = new Date(`${dto.date}T00:00:00Z`);
 
     const busy = await Event.find({
       date: eventDate,
@@ -72,6 +76,58 @@ export const EventService = {
         username: u.username,
         email: u.email,
       })),
+      comments: [],
     };
+  },
+
+  async getEvents(payload: TokenPayload, query: unknown): Promise<EventResponseDTO[]> {
+    const filter = validate(eventFilterSchema, query);
+
+    const q: FilterQuery<EventDoc> = {};
+    if (payload.role === UserRole.User) {
+      q.invitedUsers = payload.userId;
+    } else if (filter.users && filter.users.length > 0) {
+      q.invitedUsers = { $in: filter.users };
+    }
+    if (filter.date) q.date = new Date(`${filter.date}T00:00:00Z`);
+    if (filter.time) q.time = filter.time;
+
+    const events = await Event.find(q)
+      .populate<{ invitedUsers: Array<{ _id: unknown; username: string; email: string }> }>(
+        'invitedUsers',
+        'username email'
+      )
+      .sort({ date: 1, time: 1 });
+
+    const eventIds = events.map((e) => e._id);
+    const comments = await Comment.find({ eventId: { $in: eventIds } })
+      .populate<{ createdBy: { username: string } }>('createdBy', 'username')
+      .sort({ createdAt: 1 });
+
+    const commentsByEvent = new Map<string, EventCommentDTO[]>();
+    for (const c of comments) {
+      const key = c.eventId.toString();
+      const list = commentsByEvent.get(key);
+      const entry = { text: c.text, username: c.createdBy.username };
+      if (list) {
+        list.push(entry);
+      } else {
+        commentsByEvent.set(key, [entry]);
+      }
+    }
+
+    return events.map((e) => ({
+      eventId: e._id.toString(),
+      description: e.description,
+      date: e.date.toISOString().slice(0, 10),
+      time: e.time,
+      createdBy: e.createdBy.toString(),
+      invitedUsers: e.invitedUsers.map((u) => ({
+        userId: String(u._id),
+        username: u.username,
+        email: u.email,
+      })),
+      comments: commentsByEvent.get(e._id.toString()) ?? [],
+    }));
   },
 };
