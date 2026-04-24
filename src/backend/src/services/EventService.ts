@@ -1,10 +1,12 @@
 import { FilterQuery } from 'mongoose';
 import { Event, EventDoc } from '../models/Event';
 import { User, UserRole } from '../models/User';
+import { Comment } from '../models/Comment';
 import { TokenPayload, UserService } from './UserService';
 import { HttpError, validate } from './errors';
 import {
   CreateEventDTO,
+  EventCommentDTO,
   EventResponseDTO,
   createEventSchema,
   eventFilterSchema,
@@ -74,6 +76,7 @@ export const EventService = {
         username: u.username,
         email: u.email,
       })),
+      comments: [],
     };
   },
 
@@ -96,6 +99,23 @@ export const EventService = {
       )
       .sort({ date: 1, time: 1 });
 
+    const eventIds = events.map((e) => e._id);
+    const comments = await Comment.find({ eventId: { $in: eventIds } })
+      .populate<{ createdBy: { username: string } }>('createdBy', 'username')
+      .sort({ createdAt: 1 });
+
+    const commentsByEvent = new Map<string, EventCommentDTO[]>();
+    for (const c of comments) {
+      const key = c.eventId.toString();
+      const list = commentsByEvent.get(key);
+      const entry = { text: c.text, username: c.createdBy.username };
+      if (list) {
+        list.push(entry);
+      } else {
+        commentsByEvent.set(key, [entry]);
+      }
+    }
+
     return events.map((e) => ({
       eventId: e._id.toString(),
       description: e.description,
@@ -107,6 +127,7 @@ export const EventService = {
         username: u.username,
         email: u.email,
       })),
+      comments: commentsByEvent.get(e._id.toString()) ?? [],
     }));
   },
 };

@@ -55,6 +55,11 @@ export const eventFilterSchema = z.object({
 
 export type EventFilterDTO = z.infer<typeof eventFilterSchema>;
 
+export interface EventCommentDTO {
+  text: string;
+  username: string;
+}
+
 export interface EventResponseDTO {
   eventId: string;
   description: string;
@@ -62,4 +67,5 @@ export interface EventResponseDTO {
   time: string;
   createdBy: string;
   invitedUsers: UserResponseDTO[];
+  comments: EventCommentDTO[];
 }
