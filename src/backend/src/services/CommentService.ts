@@ -38,7 +38,7 @@ export const CommentService = {
   async addComment(
     body: unknown,
     payload: TokenPayload
-  ): Promise<CommentResponseDTO> {
+  ): Promise<AddCommentDTO> {
     const dto = this.validateTextNotEmpty(body);
     await this.ensureCanAccessEvent(dto.eventId, payload);
 
@@ -49,10 +49,9 @@ export const CommentService = {
     });
 
     return {
-      commentId: comment._id.toString(),
-      text: comment.text,
       eventId: comment.eventId.toString(),
-      createdBy: payload.username,
+      userId: comment.createdBy.toString(),
+      text: comment.text,
     };
   },
 
@@ -70,9 +69,7 @@ export const CommentService = {
       .sort({ createdAt: 1 });
 
     return comments.map((c) => ({
-      commentId: c._id.toString(),
       text: c.text,
-      eventId: c.eventId.toString(),
       createdBy: c.createdBy.username,
     }));
   },

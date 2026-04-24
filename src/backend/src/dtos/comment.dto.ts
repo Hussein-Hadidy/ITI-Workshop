@@ -22,8 +22,6 @@ export const commentsQuerySchema = z.object({
 });
 
 export interface CommentResponseDTO {
-  commentId: string;
   text: string;
-  eventId: string;
   createdBy: string;
 }

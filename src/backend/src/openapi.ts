@@ -111,9 +111,7 @@ export const openApiSpec = {
       CommentResponse: {
         type: 'object',
         properties: {
-          commentId: { type: 'string' },
           text: { type: 'string' },
-          eventId: { type: 'string' },
           createdBy: { type: 'string', description: 'Username of the comment author' },
         },
       },
@@ -418,7 +416,7 @@ export const openApiSpec = {
           '201': {
             description: 'Comment created',
             content: {
-              'application/json': { schema: { $ref: '#/components/schemas/CommentResponse' } },
+              'application/json': { schema: { $ref: '#/components/schemas/AddCommentRequest' } },
             },
           },
           '400': {
