@@ -25,7 +25,7 @@ function clearErrors(ids) {
    API FUNCTIONS
 ========================= */
 async function registerUser(data) {
-  const response = await fetch(`${API_BASE}/register`, {
+  const response = await fetch(API_REGISTER, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
@@ -38,7 +38,7 @@ async function registerUser(data) {
 }
 
 async function loginUser(data) {
-  const response = await fetch(`${API_BASE}/login`, {
+  const response = await fetch(API_LOGIN, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
