@@ -10,7 +10,7 @@ import {
   loginSchema,
   registerSchema,
 } from '../dtos/auth.dto';
-import { UserWithAvailabilityDTO } from '../dtos/user.dto';
+import { UserResponseDTO, UserWithAvailabilityDTO } from '../dtos/user.dto';
 import { HttpError, validate } from './errors';
 
 const BCRYPT_ROUNDS = 10;
@@ -112,8 +112,13 @@ export const UserService = {
     console.log(`User logged out: ${userId}`);
   },
 
-  async getAllUsers(): Promise<UserDoc[]> {
-    return User.find().select('-password');
+  async getAllUsers(): Promise<UserResponseDTO[]> {
+    const users = await User.find({ role: UserRole.User }).select('-password');
+    return users.map((u) => ({
+      userId: u._id.toString(),
+      username: u.username,
+      email: u.email,
+    }));
   },
 
   async getAllUsersbyIds(userIds: string[]): Promise<UserDoc[]> {
