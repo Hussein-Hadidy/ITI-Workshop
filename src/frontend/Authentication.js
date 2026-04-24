@@ -10,56 +10,44 @@ function isValidEmail(email) {
 }
 
 function showError(id, msg) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = msg;
+  const element = document.getElementById(id);
+  if (element) element.textContent = msg;
 }
 
 function clearErrors(ids) {
   ids.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = "";
+    const element = document.getElementById(id);
+    if (element) element.textContent = "";
   });
 }
-
-/* =========================
-   API CONFIG
-========================= */
-const API_BASE = 'http://localhost:3000/api';
 
 /* =========================
    API FUNCTIONS
 ========================= */
 async function registerUser(data) {
-  const response = await fetch(`${API_BASE}/register`, {
+  const response = await fetch(API_REGISTER, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   });
-  return response.json();
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.message || 'Registration failed');
+  }
+  return result;
 }
 
 async function loginUser(data) {
-  const response = await fetch(`${API_BASE}/login`, {
+  const response = await fetch(API_LOGIN, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   });
-  return response.json();
-}
-
-async function logoutUser() {
-  const token = localStorage.getItem('token');
-  const response = await fetch(`${API_BASE}/logout`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${token}`
-    }
-  });
-  return response.json();
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.message || 'Login failed');
+  }
+  return result;
 }
 
 /* =========================
@@ -92,15 +80,25 @@ if (loginForm) {
 
     try {
       const result = await loginUser({ username: user, password: pass });
+      // Save session data (token and user info)
       if (result.token) {
         localStorage.setItem('token', result.token);
-        alert("Login successful!");
-        // Optionally redirect to dashboard or main page
+        localStorage.setItem('userId', result.userId);
+        localStorage.setItem('userEmail', result.email);
+        // Decode token to get the role
+        const token = localStorage.getItem('token');
+        const decodedToken = JSON.parse(atob(token.split('.')[1]));
+        const role = decodedToken.role;
+        if (role && role.toLowerCase() === 'admin') {
+          window.location.href = "admin_dashboard.html";
+        } else {
+          window.location.href = "standardUser_dashboard.html";
+        }
       } else {
         showError("loginPassError", result.message || "Login failed");
       }
     } catch (error) {
-      showError("loginPassError", "Network error");
+      showError("loginPassError", error.message || "Network error");
     }
   });
 }
@@ -192,14 +190,23 @@ if (regForm) {
         password: pass,
         confirmPassword: confirm
       });
-      if (result.error) {
-        showError("emailError", result.error); // or general error
+
+      // Save session data (token and user info)
+      if (result.token) localStorage.setItem('token', result.token);
+      if (result.userId) localStorage.setItem('userId', result.userId);
+      if (result.email) localStorage.setItem('userEmail', result.email);
+      // Decode token to get the role
+      const token = localStorage.getItem('token');
+      const decodedToken = JSON.parse(atob(token.split('.')[1]));
+      const role = decodedToken.role;
+      if (role && role.toLowerCase() === 'admin') {
+        window.location.href = "admin_dashboard.html";
       } else {
-        alert("Account created successfully!");
-        regForm.reset();
+        window.location.href = "standardUser_dashboard.html";
       }
+
     } catch (error) {
-      showError("emailError", "Network error");
+      showError("emailError", error.message || "Network error");
     }
   });
 }
