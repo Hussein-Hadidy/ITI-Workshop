@@ -15,12 +15,6 @@ export const addCommentSchema = z.object({
 
 export type AddCommentDTO = z.infer<typeof addCommentSchema>;
 
-export const commentsQuerySchema = z.object({
-  eventId: z
-    .string({ required_error: 'eventId is required' })
-    .min(1, 'eventId is required'),
-});
-
 export interface CommentResponseDTO {
   commentId: string;
   text: string;
