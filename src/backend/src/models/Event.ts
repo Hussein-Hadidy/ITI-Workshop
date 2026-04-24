@@ -2,7 +2,7 @@ import { Schema, model, InferSchemaType, HydratedDocument } from 'mongoose';
 
 const eventSchema = new Schema(
   {
-    description: { type: String, required: true, trim: true },
+    description: { type: String, required: true },
     date: { type: Date, required: true },
     time: { type: String, required: true },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
