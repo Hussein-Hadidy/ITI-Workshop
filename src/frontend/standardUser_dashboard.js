@@ -37,7 +37,7 @@ function render(list) {
         '</div>' +
       '</div>' +
       '<div class="actions">' +
-        '<button class="btn-action btn-comment"       onclick="openModal(\''    + eventId + '\')">COMMENT</button>' +
+        '<button class="btn-action btn-comment"       onclick="openCommentModal(\''    + eventId + '\')">COMMENT</button>' +
         '<button class="btn-action btn-show-comments" onclick="showComments(\'' + eventId + '\')">SHOW ALL COMMENTS</button>' +
       '</div>';
 
@@ -97,41 +97,81 @@ fetchEvents();
 /* FILTER USER EVENTS BY DATE */
 document.getElementById("filterDate").addEventListener("change", function () {
   const selectedDate = this.value;
-  // Let the backend handle the filtering!
+  // Let the backend handle the filtering
   fetchEvents(selectedDate);
 });
 
 /* COMMENTS MODAL */
 let currentEvent = null;
 
-function openModal(id) {
+// Clear empty comment error automatically when the user starts typing
+document.getElementById("commentText").addEventListener("input", function() {
+  const errorElement = document.getElementById("commentError");
+  if (errorElement && this.value.trim().length > 0) {
+    errorElement.style.display = "none";
+  }
+});
+
+function openCommentModal(id) {
   currentEvent = id;
   document.getElementById("commentModal").style.display = "block";
 }
 
-function closeModal() {
+function closeCommentModal() {
   document.getElementById("commentModal").style.display = "none";
   document.getElementById("commentText").value = "";
+  const errorElement = document.getElementById("commentError");
+  if (errorElement) errorElement.style.display = "none";
 }
 
-function submitComment() {
+async function submitComment() {
   const text = document.getElementById("commentText").value.trim();
+  const errorElement = document.getElementById("commentError");
+  
   if (!text) {
-    alert("Empty comment");
+    errorElement.textContent = "comment can not be empty";
+    errorElement.style.display = "block";
+    return;
+  }
+  
+  errorElement.style.display = "none";
+
+  const userId = localStorage.getItem("userId");
+  const token = localStorage.getItem("token");
+
+  if (!userId || !token) {
+    alert("You must be logged in to comment.");
     return;
   }
 
-  const userEmail = localStorage.getItem("email") || "guest";
-  const comments = JSON.parse(localStorage.getItem("comments")) || [];
-
-  comments.push({
+  const payload = {
     eventId: currentEvent,
-    user: userEmail,
-    text
-  });
+    userId: userId,
+    text: text
+  };
 
-  localStorage.setItem("comments", JSON.stringify(comments));
-  closeModal();
+  try {
+    const response = await fetch(API_COMMENT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (response.ok) {
+      closeCommentModal();
+    } else {
+      const result = await response.json();
+      errorElement.textContent = result.message || "Failed to submit comment";
+      errorElement.style.display = "block";
+    }
+  } catch (e) {
+    console.error("Error submitting comment:", e);
+    errorElement.textContent = "Network error";
+    errorElement.style.display = "block";
+  }
 }
 
 /* SHOW ALL COMMENTS PANEL */
@@ -177,6 +217,6 @@ function logout() {
 window.onclick = function(event) {
   const modal = document.getElementById("commentModal");
   const panel = document.getElementById("commentsPanel");
-  if (event.target === modal) closeModal();
+  if (event.target === modal) closeCommentModal();
   if (event.target === panel) closeCommentsPanel();
 };
