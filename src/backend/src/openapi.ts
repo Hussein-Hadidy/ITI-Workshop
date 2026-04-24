@@ -200,6 +200,38 @@ export const openApiSpec = {
         },
       },
     },
+    '/api/users': {
+      get: {
+        tags: ['Users'],
+        summary: 'List all standard users (admin only)',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'List of users',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/UserResponse' },
+                },
+              },
+            },
+          },
+          '401': {
+            description: 'Missing or invalid token',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+          '403': {
+            description: 'Admin access required',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+        },
+      },
+    },
     '/api/users/availability': {
       get: {
         tags: ['Users'],
