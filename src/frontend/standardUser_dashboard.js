@@ -38,6 +38,25 @@ async function fetchEvents() {
     return;
   }
 
+  // Decode token to get username and update the UI
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    if (payload.username) {
+      const usernameElement = document.getElementById("username");
+      if (usernameElement) usernameElement.textContent = payload.username;
+      
+      // Also update the avatar initial
+      const avatarElement = document.getElementById("avatar");
+      if (avatarElement) avatarElement.textContent = payload.username.charAt(0).toUpperCase();
+    }
+    if(localStorage.getItem("userEmail")){
+      const emailElement = document.getElementById("email");
+      if(emailElement) emailElement.textContent = localStorage.getItem("userEmail");
+    }
+  } catch (e) {
+    console.error("Error decoding token for user data:", e);
+  }
+
   try {
     const response = await fetch(API_EVENTS, {
       method: "GET",
