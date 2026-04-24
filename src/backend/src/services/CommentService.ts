@@ -38,7 +38,7 @@ export const CommentService = {
   async addComment(
     body: unknown,
     payload: TokenPayload
-  ): Promise<CommentResponseDTO> {
+  ): Promise<AddCommentDTO> {
     const dto = this.validateTextNotEmpty(body);
     await this.ensureCanAccessEvent(dto.eventId, payload);
 
@@ -49,10 +49,28 @@ export const CommentService = {
     });
 
     return {
-      commentId: comment._id.toString(),
-      text: comment.text,
       eventId: comment.eventId.toString(),
-      createdBy: payload.username,
+      userId: comment.createdBy.toString(),
+      text: comment.text,
     };
+  },
+
+  async getCommentsByEvent(
+    eventId: string,
+    payload: TokenPayload
+  ): Promise<CommentResponseDTO[]> {
+    await this.ensureCanAccessEvent(eventId, payload);
+
+    const comments = await Comment.find({ eventId })
+      .populate<{ createdBy: { _id: unknown; username: string } }>(
+        'createdBy',
+        'username'
+      )
+      .sort({ createdAt: 1 });
+
+    return comments.map((c) => ({
+      text: c.text,
+      createdBy: c.createdBy.username,
+    }));
   },
 };
