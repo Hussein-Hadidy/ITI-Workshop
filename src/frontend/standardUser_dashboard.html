@@ -12,12 +12,13 @@
 <!-- SIDEBAR -->
 <div class="sidebar">
   <h2>Project <span>Cal</span></h2>
+  <p class="role">Standard User</p>
 
   <div class="user">
-    <div class="avatar">B</div>
+    <div id="avatar">B</div>
     <div>
-      <p>Bob Martinez</p>
-      <small>Standard User</small>
+      <p id="username">Bob Martinez</p>
+      <small id="email">Standard User</small>
     </div>
     <button class="logout-btn" onclick="logout()" title="Logout">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -56,8 +57,9 @@
 <!-- COMMENT MODAL -->
 <div class="modal" id="commentModal">
   <div class="modal-content">
-    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <button class="modal-close" onclick="closeCommentModal()">&#x2715;</button>
     <textarea id="commentText" placeholder="your comment"></textarea>
+    <p id="commentError" style="color: red; font-size: 12px; margin: 5px 0; display: none;"></p>
     <button onclick="submitComment()">Submit</button>
   </div>
 </div>
@@ -73,6 +75,6 @@
   </div>
 </div>
 <script src="config.js"></script>
-<script src="dashboard.js"></script>
+<script src="standardUser_dashboard.js"></script>
 </body>
 </html>

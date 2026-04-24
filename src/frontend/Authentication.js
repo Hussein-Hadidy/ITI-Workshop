@@ -25,7 +25,7 @@ function clearErrors(ids) {
    API FUNCTIONS
 ========================= */
 async function registerUser(data) {
-  const response = await fetch(`${API_BASE}/register`, {
+  const response = await fetch(API_REGISTER, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
@@ -38,7 +38,7 @@ async function registerUser(data) {
 }
 
 async function loginUser(data) {
-  const response = await fetch(`${API_BASE}/login`, {
+  const response = await fetch(API_LOGIN, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
@@ -85,8 +85,15 @@ if (loginForm) {
         localStorage.setItem('token', result.token);
         localStorage.setItem('userId', result.userId);
         localStorage.setItem('userEmail', result.email);
-        alert("Login successful! Redirecting to dashboard...");
-        window.location.href = "dashboard.html";
+        // Decode token to get the role
+        const token = localStorage.getItem('token');
+        const decodedToken = JSON.parse(atob(token.split('.')[1]));
+        const role = decodedToken.role;
+        if (role && role.toLowerCase() === 'admin') {
+          window.location.href = "admin_dashboard.html";
+        } else {
+          window.location.href = "standardUser_dashboard.html";
+        }
       } else {
         showError("loginPassError", result.message || "Login failed");
       }
@@ -188,9 +195,15 @@ if (regForm) {
       if (result.token) localStorage.setItem('token', result.token);
       if (result.userId) localStorage.setItem('userId', result.userId);
       if (result.email) localStorage.setItem('userEmail', result.email);
-
-      alert("Account created successfully! Redirecting to dashboard...");
-      window.location.href = "dashboard.html";
+      // Decode token to get the role
+      const token = localStorage.getItem('token');
+      const decodedToken = JSON.parse(atob(token.split('.')[1]));
+      const role = decodedToken.role;
+      if (role && role.toLowerCase() === 'admin') {
+        window.location.href = "admin_dashboard.html";
+      } else {
+        window.location.href = "standardUser_dashboard.html";
+      }
 
     } catch (error) {
       showError("emailError", error.message || "Network error");
