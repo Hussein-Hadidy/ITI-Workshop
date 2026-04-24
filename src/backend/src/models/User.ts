@@ -1,10 +1,6 @@
 import { Schema, model, InferSchemaType, HydratedDocument } from 'mongoose';
 
-export const UserRole = {
-  Admin: 'Admin',
-  User: 'User',
-} as const;
-export type UserRole = typeof UserRole[keyof typeof UserRole];
+export enum UserRole { Admin = 'Admin', User = 'User' }
 
 const userSchema = new Schema(
   {
