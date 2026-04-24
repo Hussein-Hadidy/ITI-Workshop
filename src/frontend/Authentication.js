@@ -22,11 +22,6 @@ function clearErrors(ids) {
 }
 
 /* =========================
-   API CONFIG
-========================= */
-const API_BASE = 'https://iti-workshop-production.up.railway.app/api';
-
-/* =========================
    API FUNCTIONS
 ========================= */
 async function registerUser(data) {

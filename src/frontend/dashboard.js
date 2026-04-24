@@ -114,9 +114,10 @@ function closeCommentsPanel() {
 
 /* LOGOUT */
 function logout() {
-  localStorage.removeItem("currentUser");
+  localStorage.clear();
   window.location.href = "login.html";
 }
+
 window.onclick = function(event) {
   const modal = document.getElementById("commentModal");
   const panel = document.getElementById("commentsPanel");
