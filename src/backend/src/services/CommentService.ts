@@ -55,4 +55,25 @@ export const CommentService = {
       createdBy: payload.username,
     };
   },
+
+  async getCommentsByEvent(
+    eventId: string,
+    payload: TokenPayload
+  ): Promise<CommentResponseDTO[]> {
+    await this.ensureCanAccessEvent(eventId, payload);
+
+    const comments = await Comment.find({ eventId })
+      .populate<{ createdBy: { _id: unknown; username: string } }>(
+        'createdBy',
+        'username'
+      )
+      .sort({ createdAt: 1 });
+
+    return comments.map((c) => ({
+      commentId: c._id.toString(),
+      text: c.text,
+      eventId: c.eventId.toString(),
+      createdBy: c.createdBy.username,
+    }));
+  },
 };
