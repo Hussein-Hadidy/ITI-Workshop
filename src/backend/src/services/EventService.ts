@@ -46,15 +46,17 @@ export const EventService = {
 
     const eventDate = new Date(`${dto.date}T00:00:00Z`);
 
-    const busy = await Event.find({
-      date: eventDate,
-      time: dto.time,
-      invitedUsers: { $in: invitedIds },
-    });
-    if (busy.length > 0) {
-      throw new HttpError(409, 'One or more users are not available at this time', {
-        invitedUserIDs: 'One or more users are not available at this time',
+    if (!dto.allAvailableUsers) {
+      const busy = await Event.find({
+        date: eventDate,
+        time: dto.time,
+        invitedUsers: { $in: invitedIds },
       });
+      if (busy.length > 0) {
+        throw new HttpError(409, 'One or more users are not available at this time', {
+          invitedUserIDs: 'One or more users are not available at this time',
+        });
+      }
     }
 
     const event = await Event.create({
