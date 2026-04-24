@@ -85,13 +85,6 @@ export const openApiSpec = {
           allAvailableUsers: { type: 'boolean', default: false },
         },
       },
-      EventComment: {
-        type: 'object',
-        properties: {
-          text: { type: 'string' },
-          username: { type: 'string' },
-        },
-      },
       EventResponse: {
         type: 'object',
         properties: {
@@ -103,10 +96,6 @@ export const openApiSpec = {
           invitedUsers: {
             type: 'array',
             items: { $ref: '#/components/schemas/UserResponse' },
-          },
-          comments: {
-            type: 'array',
-            items: { $ref: '#/components/schemas/EventComment' },
           },
         },
       },
@@ -122,9 +111,7 @@ export const openApiSpec = {
       CommentResponse: {
         type: 'object',
         properties: {
-          commentId: { type: 'string' },
           text: { type: 'string' },
-          eventId: { type: 'string' },
           createdBy: { type: 'string', description: 'Username of the comment author' },
         },
       },
@@ -429,11 +416,62 @@ export const openApiSpec = {
           '201': {
             description: 'Comment created',
             content: {
-              'application/json': { schema: { $ref: '#/components/schemas/CommentResponse' } },
+              'application/json': { schema: { $ref: '#/components/schemas/AddCommentRequest' } },
             },
           },
           '400': {
             description: 'Validation error',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+          '401': {
+            description: 'Missing or invalid token',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+          '403': {
+            description: 'Not invited to this event',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+          '404': {
+            description: 'Event not found',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+        },
+      },
+      get: {
+        tags: ['Comments'],
+        summary: 'List comments on an event',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'eventId',
+            in: 'query',
+            required: true,
+            schema: { type: 'string' },
+            example: '65fd0a1b2c3d4e5f67890abc',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'List of comments sorted by creation time ascending',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/CommentResponse' },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Missing or invalid eventId',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
