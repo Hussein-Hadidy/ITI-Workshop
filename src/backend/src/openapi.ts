@@ -255,6 +255,60 @@ export const openApiSpec = {
       },
     },
     '/api/events': {
+      get: {
+        tags: ['Events'],
+        summary: 'List events. Admin sees all; standard user sees only events they are invited to.',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'date',
+            in: 'query',
+            required: false,
+            schema: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
+            example: '2026-04-16',
+          },
+          {
+            name: 'time',
+            in: 'query',
+            required: false,
+            schema: { type: 'string', pattern: '^\\d{2}:\\d{2}$' },
+            example: '09:00',
+          },
+          {
+            name: 'users',
+            in: 'query',
+            required: false,
+            description: 'Comma-separated list of user IDs. Ignored for standard users.',
+            schema: { type: 'string' },
+            example: '65fd0a1b2c3d4e5f67890abc,65fd0a1b2c3d4e5f67890abd',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'List of events with invited users populated',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/EventResponse' },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid query parameters',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+          '401': {
+            description: 'Missing or invalid token',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+            },
+          },
+        },
+      },
       post: {
         tags: ['Events'],
         summary: 'Create a new event (admin only)',
