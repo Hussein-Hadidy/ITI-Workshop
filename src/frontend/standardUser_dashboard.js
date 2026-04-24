@@ -45,7 +45,7 @@ function render(list) {
   });
 }
 
-async function fetchEvents() {
+async function fetchEvents(dateFilter = "") {
   const token = localStorage.getItem("token");
   if (!token) {
     window.location.href = "login.html";
@@ -72,7 +72,8 @@ async function fetchEvents() {
   }
 
   try {
-    const response = await fetch(API_EVENTS, {
+    const url = dateFilter ? `${API_EVENTS}?date=${dateFilter}` : API_EVENTS;
+    const response = await fetch(url, {
       method: "GET",
       headers: {
         "Authorization": `Bearer ${token}`,
@@ -93,11 +94,11 @@ async function fetchEvents() {
 
 fetchEvents();
 
-/* FILTER */
+/* FILTER USER EVENTS BY DATE */
 document.getElementById("filterDate").addEventListener("change", function () {
-  const val = this.value;
-  const filtered = events.filter(e => e.date === val);
-  render(filtered);
+  const selectedDate = this.value;
+  // Let the backend handle the filtering!
+  fetchEvents(selectedDate);
 });
 
 /* COMMENTS MODAL */
