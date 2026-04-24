@@ -10,21 +10,21 @@ function isValidEmail(email) {
 }
 
 function showError(id, msg) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = msg;
+  const element = document.getElementById(id);
+  if (element) element.textContent = msg;
 }
 
 function clearErrors(ids) {
   ids.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = "";
+    const element = document.getElementById(id);
+    if (element) element.textContent = "";
   });
 }
 
 /* =========================
    API CONFIG
 ========================= */
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = 'https://iti-workshop-production.up.railway.app/api';
 
 /* =========================
    API FUNCTIONS
@@ -32,35 +32,51 @@ const API_BASE = 'http://localhost:3000/api';
 async function registerUser(data) {
   const response = await fetch(`${API_BASE}/register`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   });
-  return response.json();
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.message || 'Registration failed');
+  }
+  return result;
 }
 
 async function loginUser(data) {
   const response = await fetch(`${API_BASE}/login`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   });
-  return response.json();
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.message || 'Login failed');
+  }
+  return result;
 }
 
 async function logoutUser() {
   const token = localStorage.getItem('token');
-  const response = await fetch(`${API_BASE}/logout`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${token}`
+  
+  try {
+    const response = await fetch(`${API_BASE}/logout`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.message || 'Logout failed');
     }
-  });
-  return response.json();
+    return result;
+  } finally {
+    // Reset all data in local storage
+    localStorage.clear();
+  }
 }
+
 
 /* =========================
    LOGIN
@@ -92,15 +108,18 @@ if (loginForm) {
 
     try {
       const result = await loginUser({ username: user, password: pass });
+      // Save session data (token and user info)
       if (result.token) {
         localStorage.setItem('token', result.token);
-        alert("Login successful!");
-        // Optionally redirect to dashboard or main page
+        localStorage.setItem('userId', result.userId);
+        localStorage.setItem('userEmail', result.email);
+        alert("Login successful! Redirecting to dashboard...");
+        window.location.href = "dashboard.html";
       } else {
         showError("loginPassError", result.message || "Login failed");
       }
     } catch (error) {
-      showError("loginPassError", "Network error");
+      showError("loginPassError", error.message || "Network error");
     }
   });
 }
@@ -192,14 +211,17 @@ if (regForm) {
         password: pass,
         confirmPassword: confirm
       });
-      if (result.error) {
-        showError("emailError", result.error); // or general error
-      } else {
-        alert("Account created successfully!");
-        regForm.reset();
-      }
+
+      // Save session data (token and user info)
+      if (result.token) localStorage.setItem('token', result.token);
+      if (result.userId) localStorage.setItem('userId', result.userId);
+      if (result.email) localStorage.setItem('userEmail', result.email);
+
+      alert("Account created successfully! Redirecting to dashboard...");
+      window.location.href = "dashboard.html";
+
     } catch (error) {
-      showError("emailError", "Network error");
+      showError("emailError", error.message || "Network error");
     }
   });
 }
