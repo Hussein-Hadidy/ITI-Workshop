@@ -15,11 +15,4 @@ export const env = {
   mongoUri: required('MONGO_URI'),
   jwtSecret: required('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
-  admin: {
-    username: required('ADMIN_USERNAME'),
-    firstName: required('ADMIN_FIRSTNAME'),
-    lastName: required('ADMIN_LASTNAME'),
-    email: required('ADMIN_EMAIL'),
-    password: required('ADMIN_PASSWORD'),
-  },
 };
