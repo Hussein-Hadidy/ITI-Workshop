@@ -50,29 +50,6 @@ async function loginUser(data) {
   return result;
 }
 
-async function logoutUser() {
-  const token = localStorage.getItem('token');
-  
-  try {
-    const response = await fetch(`${API_BASE}/logout`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
-    });
-    
-    const result = await response.json();
-    if (!response.ok) {
-      throw new Error(result.message || 'Logout failed');
-    }
-    return result;
-  } finally {
-    // Reset all data in local storage
-    localStorage.clear();
-  }
-}
-
-
 /* =========================
    LOGIN
 ========================= */
