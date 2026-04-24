@@ -209,7 +209,4 @@ if (regForm) {
       showError("emailError", error.message || "Network error");
     }
   });
-  function logout() {
-  window.location.href = "login.html";    // redirect to login page
-}
 }
