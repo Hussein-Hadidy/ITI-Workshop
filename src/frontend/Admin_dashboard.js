@@ -461,8 +461,8 @@ async function updateInviteDropdown() {
 
 // Update the user availability list whenever the event date is changed
 document.getElementById("newDate").addEventListener("change", function() {
+  buildTimeSlots(); // Re-build slots based on new date (Today vs Future)
   updateInviteDropdown();
-  updateMinTime();
 });
 // Update the user availability list whenever the event time is changed
 document.getElementById("newTime").addEventListener("change", updateInviteDropdown);
@@ -562,14 +562,8 @@ function clearForm() {
 // Prevent selecting past dates in the date picker
 function updateMinDate() {
   const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  const todayStr = `${year}-${month}-${day}`;
-
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   document.getElementById("newDate").setAttribute("min", todayStr);
-  buildTimeSlots(); 
-  updateMinTime();
 }
 
 function toggleTimeDropdown() {
@@ -710,10 +704,9 @@ document.addEventListener("click", function(e) {
 });
 
 
-// ============================================================
 // START — runs when the page first loads
 // ============================================================
 fetchAllUsers();           // fetch all users and fill the users filter dropdown
-buildTimeSlots();          // populate 30-min intervals
-updateMinDate();           // disable past dates in the date picker
-fetchEvents();          // fetch and show all events on the dashboard
+updateMinDate();           // set min attribute on date picker
+buildTimeSlots();          // populate initial time intervals (and auto-select first)
+fetchEvents();             // fetch and show all events on the dashboard
