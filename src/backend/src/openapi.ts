@@ -39,10 +39,6 @@ export const openApiSpec = {
           token: { type: 'string' },
         },
       },
-      MessageResponse: {
-        type: 'object',
-        properties: { message: { type: 'string' } },
-      },
       ErrorResponse: {
         type: 'object',
         properties: {
@@ -85,13 +81,6 @@ export const openApiSpec = {
           allAvailableUsers: { type: 'boolean', default: false },
         },
       },
-      EventComment: {
-        type: 'object',
-        properties: {
-          text: { type: 'string' },
-          username: { type: 'string' },
-        },
-      },
       EventResponse: {
         type: 'object',
         properties: {
@@ -103,10 +92,6 @@ export const openApiSpec = {
           invitedUsers: {
             type: 'array',
             items: { $ref: '#/components/schemas/UserResponse' },
-          },
-          comments: {
-            type: 'array',
-            items: { $ref: '#/components/schemas/EventComment' },
           },
         },
       },
@@ -122,9 +107,7 @@ export const openApiSpec = {
       CommentResponse: {
         type: 'object',
         properties: {
-          commentId: { type: 'string' },
           text: { type: 'string' },
-          eventId: { type: 'string' },
           createdBy: { type: 'string', description: 'Username of the comment author' },
         },
       },
@@ -173,12 +156,6 @@ export const openApiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
           },
-          '409': {
-            description: 'Username or email already in use',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
         },
       },
     },
@@ -199,29 +176,8 @@ export const openApiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/AuthResponse' } },
             },
           },
-          '401': {
-            description: 'Invalid credentials',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-        },
-      },
-    },
-    '/api/logout': {
-      post: {
-        tags: ['Auth'],
-        summary: 'Log out the current user',
-        security: [{ bearerAuth: [] }],
-        responses: {
-          '200': {
-            description: 'Logged out',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/MessageResponse' } },
-            },
-          },
-          '401': {
-            description: 'Missing or invalid token',
+          '400': {
+            description: 'Validation error',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
@@ -246,14 +202,8 @@ export const openApiSpec = {
               },
             },
           },
-          '401': {
-            description: 'Missing or invalid token',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '403': {
-            description: 'Admin access required',
+          '400': {
+            description: 'Validation error',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
@@ -295,19 +245,7 @@ export const openApiSpec = {
             },
           },
           '400': {
-            description: 'Invalid query parameters',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '401': {
-            description: 'Missing or invalid token',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '403': {
-            description: 'Admin access required',
+            description: 'Validation error',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
@@ -357,13 +295,7 @@ export const openApiSpec = {
             },
           },
           '400': {
-            description: 'Invalid query parameters',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '401': {
-            description: 'Missing or invalid token',
+            description: 'Validation error',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
@@ -393,24 +325,6 @@ export const openApiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
           },
-          '401': {
-            description: 'Missing or invalid token',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '403': {
-            description: 'Admin access required',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '409': {
-            description: 'One or more users are not available at this time',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
         },
       },
     },
@@ -429,7 +343,7 @@ export const openApiSpec = {
           '201': {
             description: 'Comment created',
             content: {
-              'application/json': { schema: { $ref: '#/components/schemas/CommentResponse' } },
+              'application/json': { schema: { $ref: '#/components/schemas/AddCommentRequest' } },
             },
           },
           '400': {
@@ -438,20 +352,35 @@ export const openApiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
           },
-          '401': {
-            description: 'Missing or invalid token',
+        },
+      },
+      get: {
+        tags: ['Comments'],
+        summary: 'List comments on an event',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'eventId',
+            in: 'query',
+            required: true,
+            schema: { type: 'string' },
+            example: '65fd0a1b2c3d4e5f67890abc',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'List of comments sorted by creation time ascending',
             content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+              'application/json': {
+                schema: {
+                  type: 'array',
+                  items: { $ref: '#/components/schemas/CommentResponse' },
+                },
+              },
             },
           },
-          '403': {
-            description: 'Not invited to this event',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '404': {
-            description: 'Event not found',
+          '400': {
+            description: 'Validation error',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },

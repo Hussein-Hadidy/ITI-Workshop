@@ -2,7 +2,7 @@ import { Schema, model, InferSchemaType, HydratedDocument } from 'mongoose';
 
 const commentSchema = new Schema(
   {
-    text: { type: String, required: true, trim: true },
+    text: { type: String, required: true },
     eventId: { type: Schema.Types.ObjectId, ref: 'Event', required: true, index: true },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   },
