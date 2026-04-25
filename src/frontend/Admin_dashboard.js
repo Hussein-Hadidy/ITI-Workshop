@@ -621,6 +621,7 @@ function clearForm() {
   selectedInvited = [];
   updateInviteLabel();
   updateSelectedPreview();
+  highlightSelected();
   document.getElementById("inviteDropdown").style.display = "none";
 }
 
