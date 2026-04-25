@@ -4,19 +4,14 @@ import { User, UserRole } from '../models/User';
 import { TokenPayload, UserService } from './UserService';
 import { HttpError, validate } from './errors';
 import {
-  CreateEventDTO,
   EventResponseDTO,
   createEventSchema,
   eventFilterSchema,
 } from '../dtos/event.dto';
 
 export const EventService = {
-  validateEvent(body: unknown): CreateEventDTO {
-    return validate(createEventSchema, body);
-  },
-
   async createEvent(body: unknown, adminId: string): Promise<EventResponseDTO> {
-    const dto = this.validateEvent(body);
+    const dto = validate(createEventSchema, body);
 
     let invitedIds: string[];
     if (dto.allAvailableUsers) {
@@ -36,11 +31,6 @@ export const EventService = {
       _id: { $in: invitedIds },
       role: UserRole.User,
     });
-    if (users.length !== invitedIds.length) {
-      throw new HttpError(400, 'One or more invited users are invalid', {
-        invitedUserIDs: 'One or more invited users are invalid',
-      });
-    }
 
     const eventDate = new Date(`${dto.date}T00:00:00Z`);
 
@@ -105,7 +95,7 @@ export const EventService = {
       time: e.time,
       createdBy: e.createdBy.toString(),
       invitedUsers: e.invitedUsers.map((u) => ({
-        userId: String(u._id),
+        userId: u._id!.toString(),
         username: u.username,
         email: u.email,
       })),

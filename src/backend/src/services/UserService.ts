@@ -1,35 +1,21 @@
 import bcrypt from 'bcryptjs';
-import jwt, { SignOptions, JwtPayload } from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { User, UserDoc, UserRole } from '../models/User';
 import { Event } from '../models/Event';
-import {
-  AuthResponseDTO,
-  LoginDTO,
-  RegisterUserDTO,
-  loginSchema,
-  registerSchema,
-} from '../dtos/auth.dto';
+import { AuthResponseDTO, loginSchema, registerSchema } from '../dtos/auth.dto';
 import { UserResponseDTO, UserWithAvailabilityDTO } from '../dtos/user.dto';
 import { HttpError, validate } from './errors';
 
 const BCRYPT_ROUNDS = 10;
 
-export interface TokenPayload extends JwtPayload {
+export interface TokenPayload {
   userId: string;
   username: string;
   role: UserRole;
 }
 
 export const UserService = {
-  validateRegistration(body: unknown): RegisterUserDTO {
-    return validate(registerSchema, body);
-  },
-
-  validateLogin(body: unknown): LoginDTO {
-    return validate(loginSchema, body);
-  },
-
   async hashPassword(password: string): Promise<string> {
     return bcrypt.hash(password, BCRYPT_ROUNDS);
   },
@@ -48,27 +34,19 @@ export const UserService = {
       username: user.username,
       role: user.role,
     };
-    const options: SignOptions = {
-      expiresIn: env.jwtExpiresIn as SignOptions['expiresIn'],
-    };
-    return jwt.sign(payload, env.jwtSecret, options);
+    return jwt.sign(payload, env.jwtSecret);
   },
 
   validateToken(token: string): TokenPayload {
     try {
-      const payload = jwt.verify(token, env.jwtSecret);
-      if (typeof payload === 'string') {
-        throw new HttpError(401, 'Invalid token');
-      }
-      return payload as TokenPayload;
-    } catch (err) {
-      if (err instanceof HttpError) throw err;
+      return jwt.verify(token, env.jwtSecret) as TokenPayload;
+    } catch {
       throw new HttpError(401, 'Invalid or expired token');
     }
   },
 
   async register(body: unknown): Promise<AuthResponseDTO> {
-    const dto = this.validateRegistration(body);
+    const dto = validate(registerSchema, body);
 
     if (await this.checkEmailExists(dto.email)) {
       throw new HttpError(409, 'This email is already registered', {
@@ -82,7 +60,6 @@ export const UserService = {
       lastName: dto.lastName,
       email: dto.email,
       password: await this.hashPassword(dto.password),
-      role: UserRole.User,
     });
 
     return {
@@ -93,7 +70,7 @@ export const UserService = {
   },
 
   async login(body: unknown): Promise<AuthResponseDTO> {
-    const dto = this.validateLogin(body);
+    const dto = validate(loginSchema, body);
 
     const candidates = await User.find({ username: dto.username });
     for (const user of candidates) {
@@ -108,10 +85,6 @@ export const UserService = {
     throw new HttpError(401, 'Please enter a valid Credentials');
   },
 
-  async logout(userId: string): Promise<void> {
-    console.log(`User logged out: ${userId}`);
-  },
-
   async getAllUsers(): Promise<UserResponseDTO[]> {
     const users = await User.find({ role: UserRole.User }).select('-password');
     return users.map((u) => ({
@@ -119,10 +92,6 @@ export const UserService = {
       username: u.username,
       email: u.email,
     }));
-  },
-
-  async getAllUsersbyIds(userIds: string[]): Promise<UserDoc[]> {
-    return User.find({ _id: { $in: userIds } }).select('-password');
   },
 
   async getUsersWithAvailability(

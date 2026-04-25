@@ -195,27 +195,6 @@ export const openApiSpec = {
         },
       },
     },
-    '/api/logout': {
-      post: {
-        tags: ['Auth'],
-        summary: 'Log out the current user',
-        security: [{ bearerAuth: [] }],
-        responses: {
-          '200': {
-            description: 'Logged out',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/MessageResponse' } },
-            },
-          },
-          '401': {
-            description: 'Missing or invalid token',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-        },
-      },
-    },
     '/api/users': {
       get: {
         tags: ['Users'],
