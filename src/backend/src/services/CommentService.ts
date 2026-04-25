@@ -4,18 +4,10 @@ import { Event } from '../models/Event';
 import { UserRole } from '../models/User';
 import { TokenPayload } from './UserService';
 import { HttpError, validate } from './errors';
-import {
-  AddCommentDTO,
-  CommentResponseDTO,
-  addCommentSchema,
-} from '../dtos/comment.dto';
+import { CommentResponseDTO, addCommentSchema } from '../dtos/comment.dto';
 
 export const CommentService = {
-  validateTextNotEmpty(body: unknown): AddCommentDTO {
-    return validate(addCommentSchema, body);
-  },
-
-  async ensureCanAccessEvent(eventId: string, payload: TokenPayload) {
+  async ensureCanAccessEvent(eventId: string, payload: TokenPayload): Promise<void> {
     if (!Types.ObjectId.isValid(eventId)) {
       throw new HttpError(404, 'Event not found');
     }
@@ -24,7 +16,7 @@ export const CommentService = {
       throw new HttpError(404, 'Event not found');
     }
     if (payload.role === UserRole.Admin) {
-      return event;
+      return;
     }
     const invited = event.invitedUsers.some(
       (id) => id.toString() === payload.userId
@@ -32,14 +24,13 @@ export const CommentService = {
     if (!invited) {
       throw new HttpError(403, 'You are not invited to this event');
     }
-    return event;
   },
 
   async addComment(
     body: unknown,
     payload: TokenPayload
-  ): Promise<AddCommentDTO> {
-    const dto = this.validateTextNotEmpty(body);
+  ): Promise<CommentResponseDTO> {
+    const dto = validate(addCommentSchema, body);
     await this.ensureCanAccessEvent(dto.eventId, payload);
 
     const comment = await Comment.create({
@@ -49,9 +40,8 @@ export const CommentService = {
     });
 
     return {
-      eventId: comment.eventId.toString(),
-      userId: comment.createdBy.toString(),
       text: comment.text,
+      createdBy: payload.username,
     };
   },
 
