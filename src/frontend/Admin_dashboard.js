@@ -576,14 +576,6 @@ document.addEventListener("click", function(e) {
 });
 
 
-/* LOGOUT */
-function logout() {
-  localStorage.clear();
-  window.location.href = "login.html";
-}
-
-
-
 // ============================================================
 // START — runs when the page first loads
 // ============================================================

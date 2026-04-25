@@ -109,10 +109,3 @@ document.getElementById("filterDate").addEventListener("change", function () {
   // Let the backend handle the filtering
   fetchEvents(selectedDate);
 });
-
-
-/* LOGOUT */
-function logout() {
-  localStorage.clear();
-  window.location.href = "login.html";
-}
