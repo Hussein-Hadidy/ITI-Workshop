@@ -524,7 +524,7 @@ function toggleInviteAll() {
     selectedInvited = [];
     for (let i = 0; i < currentSlotUsers.length; i++) {
       if (currentSlotUsers[i].isAvailable !== false) {
-        selectedInvited.push(currentSlotUsers[i].userId || currentSlotUsers[i].id || currentSlotUsers[i].username);
+        selectedInvited.push(currentSlotUsers[i].userId);
       }
     }
   } else {
@@ -580,6 +580,7 @@ async function updateInviteDropdown() {
     console.error("Error fetching user availability:", error);
   }
 }
+
 
 // Update the user availability list whenever the event date is changed
 document.getElementById("newDate").addEventListener("change", updateInviteDropdown);
