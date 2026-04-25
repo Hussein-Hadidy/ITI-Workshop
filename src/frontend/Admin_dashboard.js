@@ -3,25 +3,70 @@
 // ============================================================
 
 // List of all users in the system
-var allUsers = [
-  { username: "marmigeder",      email: "maggiertoland@example.com", available: true  },
-  { username: "fernandoohara20", email: "fernando@example.com",      available: true  },
-  { username: "carrollrogahn",   email: "carroll@example.com",       available: true  },
-  { username: "lorena33",        email: "lorena@example.com",        available: false },
-  { username: "Sonja.Hagenes",   email: "Sonja.Hagenes6@hotmail.com",available: true  },
-  { username: "Janet_Green44",   email: "Janet22@gmail.com",         available: false },
-  { username: "freddiekohler87", email: "freddie@example.com",       available: true  },
-];
+var allUsers = [];
 
-// Load saved events from localStorage, or use default events if none saved
-var events = JSON.parse(localStorage.getItem("adminEvents")) || [
-  { id: 1, title: "Q2 Planning Meeting",   date: "2026-04-04", time: "09:00", emoji: "📋", invited: ["marmigeder", "fernandoohara20"] },
-  { id: 2, title: "Product Demo Day",      date: "2026-04-10", time: "14:00", emoji: "🎉", invited: ["carrollrogahn", "Sonja.Hagenes"] },
-  { id: 3, title: "Security Training",     date: "2026-04-15", time: "10:00", emoji: "🛡️", invited: ["marmigeder", "lorena33"] },
-  { id: 4, title: "UX Review Session",     date: "2026-04-22", time: "13:00", emoji: "📋", invited: ["Janet_Green44"] },
-  { id: 5, title: "Q2 Report Deadline",    date: "2026-04-30", time: "17:00", emoji: "🔴", invited: ["freddiekohler87", "marmigeder"] },
-  { id: 6, title: "Retrospective Meeting", date: "2026-05-08", time: "12:00", emoji: "🔴", invited: ["lorena33", "carrollrogahn"] },
-];
+async function fetchUsers() {
+  const token = localStorage.getItem("token");
+  if (!token) return;
+
+  try {
+    const response = await fetch(API_USERS, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (response.ok) {
+      allUsers = await response.json();
+      populateUserFilter();
+      buildInviteDropdown();
+    } else {
+      console.error("Failed to fetch users:", response.statusText);
+    }
+  } catch (error) {
+    console.error("Error fetching users:", error);
+  }
+}
+
+var events = [];
+
+async function fetchEvents(dateFilter = "", usersFilter = "") {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  try {
+    let url = API_EVENTS;
+    const params = new URLSearchParams();
+    if (dateFilter) params.append("date", dateFilter);
+    if (usersFilter) params.append("users", usersFilter);
+
+    if (params.toString()) {
+      url += `?${params.toString()}`;
+    }
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (response.ok) {
+      events = await response.json();
+      renderEvents(events);
+    } else {
+      console.error("Failed to fetch events:", response.statusText);
+    }
+  } catch (error) {
+    console.error("Error fetching events:", error);
+  }
+}
 
 // Keeps track of which users are selected in the invite dropdown
 var selectedInvited = [];
@@ -66,7 +111,7 @@ function showPage(name) {
 
   // Re-render events when going to dashboard
   if (name === "dashboard") {
-    renderEvents(events);
+    fetchEvents();
   }
 }
 
@@ -79,27 +124,24 @@ function renderEvents(list) {
   var container = document.getElementById("events-list");
   container.innerHTML = ""; // Clear old content
 
-  // If no events, show a message
   if (list.length === 0) {
     container.innerHTML = "<p style='color:#888;padding:10px'>No events found.</p>";
     return;
   }
 
-  // Loop through each event and create a card for it
   for (var i = 0; i < list.length; i++) {
     var e = list[i];
-
-    // Split the date "2026-04-04" into parts
-    var parts = e.date.split("-");
+    var parts = e.date ? e.date.split("-") : ["", "", ""];
     var year  = parts[0];
-    var month = MONTHS[parseInt(parts[1]) - 1]; // e.g. "APR"
-    var day   = parts[2];                        // e.g. "04"
+    var month = parts[1] ? MONTHS[parseInt(parts[1]) - 1] : ""; 
+    var day   = parts[2];                        
 
-    // Create the event card element
+    var eventId = e.eventId || e.id;
+    var title = e.description || e.title;
+
     var div = document.createElement("div");
     div.className = "event";
 
-    // Fill the card with HTML
     div.innerHTML =
       '<div class="event-left">' +
         '<div class="date-box">' +
@@ -108,14 +150,14 @@ function renderEvents(list) {
           '<span class="date-year">'  + year  + '</span>' +
         '</div>' +
         '<div class="event-info">' +
-          '<b>📋 ' + e.title + '</b>' +
-          '<div class="event-time">🕐 ' + e.time + '</div>' +
+          '<b> ' + title + '</b>' +
+          '<div class="event-time"> ' + e.time + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="actions">' +
-        '<button class="btn-action btn-comment"       onclick="openModal('    + e.id + ')">COMMENT</button>' +
-        '<button class="btn-action btn-show-invited"  onclick="showInvited('  + e.id + ')">SHOW ALL INVITED USERS</button>' +
-        '<button class="btn-action btn-show-comments" onclick="showComments(' + e.id + ')">SHOW ALL COMMENTS</button>' +
+        '<button class="btn-action btn-comment"       onclick="openCommentModal(\''    + eventId + '\')">COMMENT</button>' +
+        '<button class="btn-action btn-show-invited"  onclick="showInvited(\''  + eventId + '\')">SHOW ALL INVITED USERS</button>' +
+        '<button class="btn-action btn-show-comments" onclick="showComments(\'' + eventId + '\')">SHOW ALL COMMENTS</button>' +
       '</div>';
 
     container.appendChild(div);
@@ -151,20 +193,7 @@ function toggleUserFilter() {
 function applyFilters() {
   var dateVal = document.getElementById("filterDate").value;
   var userVal = document.getElementById("filterUser").value;
-
-  var filtered = [];
-
-  // Loop through all events and keep only matching ones
-  for (var i = 0; i < events.length; i++) {
-    var e = events[i];
-    var dateMatch = (dateVal === "" || e.date === dateVal);
-    var userMatch = (userVal === "" || e.invited.indexOf(userVal) !== -1);
-    if (dateMatch && userMatch) {
-      filtered.push(e);
-    }
-  }
-
-  renderEvents(filtered);
+  fetchEvents(dateVal, userVal);
 }
 
 // Fill the "Filter by User" dropdown with all users
@@ -175,7 +204,7 @@ function populateUserFilter() {
   for (var i = 0; i < allUsers.length; i++) {
     var u = allUsers[i];
     var opt = document.createElement("option");
-    opt.value       = u.username;
+    opt.value       = u.userId || u.username;
     opt.textContent = u.username + " - " + u.email;
     sel.appendChild(opt);
   }
@@ -271,7 +300,7 @@ function showInvited(id) {
   // Find the event with this id
   var ev = null;
   for (var i = 0; i < events.length; i++) {
-    if (events[i].id === id) {
+    if ((events[i].eventId || events[i].id) === id) {
       ev = events[i];
       break;
     }
@@ -280,21 +309,27 @@ function showInvited(id) {
   var list = document.getElementById("invitedPanelList");
   list.innerHTML = "";
 
-  if (!ev || ev.invited.length === 0) {
+  var invitedList = ev ? (ev.invitedUsers || ev.invited || []) : [];
+
+  if (invitedList.length === 0) {
     list.innerHTML = "<p style='color:#888;padding:14px'>No invited users.</p>";
   } else {
     var grid = document.createElement("div");
     grid.className = "invited-grid";
 
-    for (var i = 0; i < ev.invited.length; i++) {
-      var username = ev.invited[i];
-
-      // Find the matching user object from allUsers
-      var userObj = null;
-      for (var j = 0; j < allUsers.length; j++) {
-        if (allUsers[j].username === username) {
-          userObj = allUsers[j];
-          break;
+    for (var i = 0; i < invitedList.length; i++) {
+      var userObj = invitedList[i];
+      
+      // If the API returns objects { userId, username, email }
+      // we use them directly. If it's the old array of strings, we map them.
+      if (typeof userObj === "string") {
+        var username = userObj;
+        userObj = null;
+        for (var j = 0; j < allUsers.length; j++) {
+          if (allUsers[j].username === username) {
+            userObj = allUsers[j];
+            break;
+          }
         }
       }
 
@@ -302,8 +337,8 @@ function showInvited(id) {
         var card = document.createElement("div");
         card.className = "invited-card";
         card.innerHTML =
-          '<div class="invited-username">' + userObj.username + '</div>' +
-          '<div class="invited-email">'    + userObj.email    + '</div>';
+          '<div class="invited-username">' + (userObj.username || "Unknown") + '</div>' +
+          '<div class="invited-email">'    + (userObj.email || "")    + '</div>';
         grid.appendChild(card);
       }
     }
@@ -343,23 +378,22 @@ function buildInviteDropdown() {
     var item = document.createElement("div");
 
     // Unavailable users get a different style class
-    item.className = u.available ? "dropdown-item" : "dropdown-item unavailable";
+    item.className = (u.available !== false) ? "dropdown-item" : "dropdown-item unavailable";
 
     item.innerHTML =
       '<div>' +
-        '<div class="di-username">' + u.username + '</div>' +
-        '<div class="di-email">'    + u.email    + '</div>' +
+        '<div class="di-username">' + (u.username || "Unknown") + '</div>' +
+        '<div class="di-email">'    + (u.email || "")    + '</div>' +
       '</div>' +
-      (u.available ? "" : '<span class="not-available-tag">Not Available at this time</span>');
+      ((u.available !== false) ? "" : '<span class="not-available-tag">Not Available at this time</span>');
 
     // Only allow clicking on available users
-    // We wrap in a function to correctly capture "u.username" inside the loop
-    if (u.available) {
-      (function(username) {
+    if (u.available !== false) {
+      (function(userIdentifier) {
         item.onclick = function() {
-          toggleUserSelection(username);
+          toggleUserSelection(userIdentifier);
         };
-      })(u.username);
+      })(u.userId || u.id || u.username);
     }
 
     dd.appendChild(item);
@@ -424,8 +458,8 @@ function toggleInviteAll() {
     // Add all available users to the selection
     selectedInvited = [];
     for (var i = 0; i < allUsers.length; i++) {
-      if (allUsers[i].available) {
-        selectedInvited.push(allUsers[i].username);
+      if (allUsers[i].available !== false) {
+        selectedInvited.push(allUsers[i].userId || allUsers[i].id || allUsers[i].username);
       }
     }
   } else {
@@ -535,7 +569,6 @@ function logout() {
 // ============================================================
 // START — runs when the page first loads
 // ============================================================
-populateUserFilter();   // fill the "filter by user" dropdown
-buildInviteDropdown();  // fill the invite dropdown in the form
+fetchUsers();           // fetch all users and fill dropdowns
 setMinDate();           // disable past dates in the date picker
-renderEvents(events);   // show all events on the dashboard
+fetchEvents();          // fetch and show all events on the dashboard
