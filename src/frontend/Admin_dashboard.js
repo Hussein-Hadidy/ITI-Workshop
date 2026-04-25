@@ -206,41 +206,77 @@ function populateUserFilter() {
 // COMMENT MODAL
 // ============================================================
 
+// Clear error message when the user starts typing
+document.getElementById("commentText").addEventListener("input", function() {
+  const errorElement = document.getElementById("commentError");
+  if (errorElement && this.value.trim().length > 0) {
+    errorElement.style.display = "none";
+  }
+});
+
 // Open the comment popup for a specific event
-function openModal(id) {
+function openCommentModal(id) {
   currentEventId = id;
   document.getElementById("commentModal").style.display = "block";
 }
 
 // Close the comment popup
-function closeModal() {
+function closeCommentModal() {
   document.getElementById("commentModal").style.display = "none";
   document.getElementById("commentText").value = "";
+  const errorElement = document.getElementById("commentError");
+  if (errorElement) errorElement.style.display = "none";
 }
 
-// Save the comment to localStorage
-function submitComment() {
+// Save the comment using POST API
+async function submitComment() {
   let text = document.getElementById("commentText").value.trim();
+  const errorElement = document.getElementById("commentError");
 
-  if (text === "") {
-    alert("Empty comment");
+  if (!text) {
+    errorElement.textContent = "comment can not be empty";
+    errorElement.style.display = "block";
     return;
   }
 
-  // Get the logged-in user from localStorage
-  let user     = JSON.parse(localStorage.getItem("currentUser"));
-  let username = user ? user.username : "admin";
+  errorElement.style.display = "none";
 
-  // Load existing comments (or empty array if none)
-  let comments = JSON.parse(localStorage.getItem("comments")) || [];
+  let token = localStorage.getItem("token");
+  let userId = localStorage.getItem("userId");
 
-  // Add the new comment
-  comments.push({ eventId: currentEventId, user: username, text: text });
+  if (!token || !userId) {
+    alert("You must be logged in to comment.");
+    return;
+  }
 
-  // Save back to localStorage
-  localStorage.setItem("comments", JSON.stringify(comments));
+  const payload = {
+    eventId: currentEventId,
+    userId: userId,
+    text: text
+  };
 
-  closeModal();
+  try {
+    const response = await fetch(API_COMMENT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (response.ok) {
+      closeCommentModal();
+    } else {
+      const result = await response.json().catch(() => ({}));
+      errorElement.textContent = result.message || "Failed to submit comment";
+      errorElement.style.display = "block";
+    }
+  } catch (e) {
+    console.error("Error submitting comment:", e);
+    errorElement.textContent = "Network error";
+    errorElement.style.display = "block";
+  }
 }
 
 
@@ -248,34 +284,47 @@ function submitComment() {
 // COMMENTS PANEL
 // Show all comments for a specific event
 // ============================================================
-function showComments(id) {
-  let comments  = JSON.parse(localStorage.getItem("comments")) || [];
-  let panelList = document.getElementById("commentsPanelList");
-  panelList.innerHTML = "";
+async function showComments(id) {
+  const token = localStorage.getItem("token");
+  if (!token) return;
 
-  // Filter comments that belong to this event
-  let list = [];
-  for (let i = 0; i < comments.length; i++) {
-    if (comments[i].eventId === id) {
-      list.push(comments[i]);
-    }
-  }
-
-  if (list.length === 0) {
-    panelList.innerHTML = "<p style='color:#888;padding:10px'>No comments yet.</p>";
-  } else {
-    for (let i = 0; i < list.length; i++) {
-      let c    = list[i];
-      let card = document.createElement("div");
-      card.className = "comment-card";
-      card.innerHTML =
-        '<div class="comment-username">' + c.user + ' <span class="comment-label">(username)</span></div>' +
-        '<div class="comment-text">'     + c.text + ' <span class="comment-label">(comment)</span></div>';
-      panelList.appendChild(card);
-    }
-  }
-
+  const panelList = document.getElementById("commentsPanelList");
+  panelList.innerHTML = `<p style="color:#888; padding: 10px;">Loading comments...</p>`;
   document.getElementById("commentsPanel").style.display = "block";
+
+  try {
+    const response = await fetch(`${API_COMMENT}?eventId=${id}`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (response.ok) {
+      const list = await response.json();
+      panelList.innerHTML = "";
+
+      if (list.length === 0) {
+        panelList.innerHTML = `<p style="color:#888; padding: 10px;">No comments yet.</p>`;
+      } else {
+        list.forEach(c => {
+          let card = document.createElement("div");
+          card.className = "comment-card";
+          card.innerHTML = `
+            <div class="comment-username">${c.createdBy} <span class="comment-label">(username)</span></div>
+            <div class="comment-text">${c.text} <span class="comment-label">(comment)</span></div>
+          `;
+          panelList.appendChild(card);
+        });
+      }
+    } else {
+      panelList.innerHTML = `<p style="color:red; padding: 10px;">Failed to load comments.</p>`;
+    }
+  } catch (e) {
+    console.error("Error loading comments:", e);
+    panelList.innerHTML = `<p style="color:red; padding: 10px;">Network error loading comments.</p>`;
+  }
 }
 
 function closeCommentsPanel() {

@@ -119,8 +119,9 @@
 <div class="modal" id="commentModal">
   <div class="modal-content">
     <textarea id="commentText" placeholder="your comment"></textarea>
+    <p id="commentError" class="error-msg" style="display:none; color: red; margin-top: 10px;"></p>
     <button onclick="submitComment()">Submit</button>
-    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <button class="modal-close" onclick="closeCommentModal()">&#x2715;</button>
   </div>
 </div>
 
@@ -128,7 +129,7 @@
 <div class="comments-panel" id="commentsPanel">
   <div class="comments-panel-content">
     <div class="comments-panel-header">
-      <h3 id="commentsPanelTitle">CommentsForAllUsers</h3>
+      <h3 id="commentsPanelTitle">Users Comments</h3>
       <button class="panel-close" onclick="closeCommentsPanel()">&#x2715;</button>
     </div>
     <div class="comments-panel-list" id="commentsPanelList"></div>
