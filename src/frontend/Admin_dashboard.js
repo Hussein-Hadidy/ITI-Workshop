@@ -279,11 +279,7 @@ async function submitComment() {
   }
 }
 
-
-// ============================================================
-// COMMENTS PANEL
 // Show all comments for a specific event
-// ============================================================
 async function showComments(id) {
   const token = localStorage.getItem("token");
   if (!token) return;
