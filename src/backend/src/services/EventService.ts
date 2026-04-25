@@ -9,6 +9,9 @@ import {
   eventFilterSchema,
 } from '../dtos/event.dto';
 
+const toUserDTO = (u: { _id: any; username: string; email: string }) =>
+  ({ userId: u._id.toString(), username: u.username, email: u.email });
+
 export const EventService = {
   async createEvent(body: unknown, adminId: string): Promise<EventResponseDTO> {
     const dto = validate(createEventSchema, body);
@@ -35,12 +38,12 @@ export const EventService = {
     const eventDate = new Date(`${dto.date}T00:00:00Z`);
 
     if (!dto.allAvailableUsers) {
-      const busy = await Event.find({
+      const busy = await Event.exists({
         date: eventDate,
         time: dto.time,
         invitedUsers: { $in: invitedIds },
       });
-      if (busy.length > 0) {
+      if (busy) {
         throw new HttpError(409, 'One or more users are not available at this time', {
           invitedUserIDs: 'One or more users are not available at this time',
         });
@@ -57,15 +60,11 @@ export const EventService = {
 
     return {
       eventId: event._id.toString(),
-      description: event.description,
+      description: dto.description,
       date: dto.date,
-      time: event.time,
+      time: dto.time,
       createdBy: adminId,
-      invitedUsers: users.map((u) => ({
-        userId: u._id.toString(),
-        username: u.username,
-        email: u.email,
-      })),
+      invitedUsers: users.map(toUserDTO),
     };
   },
 
@@ -94,11 +93,7 @@ export const EventService = {
       date: e.date.toISOString().slice(0, 10),
       time: e.time,
       createdBy: e.createdBy.toString(),
-      invitedUsers: e.invitedUsers.map((u) => ({
-        userId: u._id!.toString(),
-        username: u.username,
-        email: u.email,
-      })),
+      invitedUsers: e.invitedUsers.map(toUserDTO),
     }));
   },
 };

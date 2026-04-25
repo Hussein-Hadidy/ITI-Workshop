@@ -39,10 +39,6 @@ export const openApiSpec = {
           token: { type: 'string' },
         },
       },
-      MessageResponse: {
-        type: 'object',
-        properties: { message: { type: 'string' } },
-      },
       ErrorResponse: {
         type: 'object',
         properties: {
@@ -160,12 +156,6 @@ export const openApiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
           },
-          '409': {
-            description: 'Username or email already in use',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
         },
       },
     },
@@ -186,8 +176,8 @@ export const openApiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/AuthResponse' } },
             },
           },
-          '401': {
-            description: 'Invalid credentials',
+          '400': {
+            description: 'Validation error',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
@@ -212,14 +202,8 @@ export const openApiSpec = {
               },
             },
           },
-          '401': {
-            description: 'Missing or invalid token',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '403': {
-            description: 'Admin access required',
+          '400': {
+            description: 'Validation error',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
@@ -261,19 +245,7 @@ export const openApiSpec = {
             },
           },
           '400': {
-            description: 'Invalid query parameters',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '401': {
-            description: 'Missing or invalid token',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '403': {
-            description: 'Admin access required',
+            description: 'Validation error',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
@@ -323,13 +295,7 @@ export const openApiSpec = {
             },
           },
           '400': {
-            description: 'Invalid query parameters',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '401': {
-            description: 'Missing or invalid token',
+            description: 'Validation error',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
@@ -359,24 +325,6 @@ export const openApiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
           },
-          '401': {
-            description: 'Missing or invalid token',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '403': {
-            description: 'Admin access required',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '409': {
-            description: 'One or more users are not available at this time',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
         },
       },
     },
@@ -400,24 +348,6 @@ export const openApiSpec = {
           },
           '400': {
             description: 'Validation error',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '401': {
-            description: 'Missing or invalid token',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '403': {
-            description: 'Not invited to this event',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '404': {
-            description: 'Event not found',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
@@ -450,25 +380,7 @@ export const openApiSpec = {
             },
           },
           '400': {
-            description: 'Missing or invalid eventId',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '401': {
-            description: 'Missing or invalid token',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '403': {
-            description: 'Not invited to this event',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
-          '404': {
-            description: 'Event not found',
+            description: 'Validation error',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
