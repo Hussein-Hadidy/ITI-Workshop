@@ -4,8 +4,9 @@
 
 // List of all users in the system
 let allUsers = [];
+let currentSlotUsers = [];
 
-async function fetchUsers() {
+async function fetchAllUsers() {
   const token = localStorage.getItem("token");
   if (!token) return;
 
@@ -29,6 +30,7 @@ async function fetchUsers() {
     console.error("Error fetching users:", error);
   }
 }
+
 
 let events = [];
 
@@ -409,25 +411,27 @@ function buildInviteDropdown() {
   let dd = document.getElementById("inviteDropdown");
   dd.innerHTML = "";
 
-  for (let i = 0; i < allUsers.length; i++) {
-    let u    = allUsers[i];
+  for (let i = 0; i < currentSlotUsers.length; i++) {
+    let u    = currentSlotUsers[i];
     let item = document.createElement("div");
 
     let userIdentifier = u.userId || u.id || u.username;
+    let isAvail = (u.isAvailable !== false);
 
     // Unavailable users get a different style class
-    item.className = (u.available !== false) ? "dropdown-item" : "dropdown-item unavailable";
+    item.className = isAvail ? "dropdown-item" : "dropdown-item unavailable";
     item.dataset.userId = userIdentifier;
 
     item.innerHTML =
       '<div>' +
-        '<div class="di-username">' + (u.username || "Unknown") + '</div>' +
-        '<div class="di-email">'    + (u.email || "")    + '</div>' +
+        '<div class="di-username" style="' + (isAvail ? 'color: black;' : '') + '">' + 
+          (u.username || "Unknown") + ' - ' + (u.email || "") + 
+        '</div>' +
       '</div>' +
-      ((u.available !== false) ? "" : '<span class="not-available-tag">Not Available at this time</span>');
+      (isAvail ? "" : '<span class="not-available-tag">Not Available</span>');
 
     // Only allow clicking on available users
-    if (u.available !== false) {
+    if (isAvail) {
       (function(uid) {
         item.onclick = function() {
           toggleUserSelection(uid);
@@ -518,9 +522,9 @@ function toggleInviteAll() {
   if (checked) {
     // Add all available users to the selection
     selectedInvited = [];
-    for (let i = 0; i < allUsers.length; i++) {
-      if (allUsers[i].available !== false) {
-        selectedInvited.push(allUsers[i].userId || allUsers[i].id || allUsers[i].username);
+    for (let i = 0; i < currentSlotUsers.length; i++) {
+      if (currentSlotUsers[i].isAvailable !== false) {
+        selectedInvited.push(currentSlotUsers[i].userId || currentSlotUsers[i].id || currentSlotUsers[i].username);
       }
     }
   } else {
@@ -537,6 +541,51 @@ function toggleInviteAll() {
 // ============================================================
 // CREATE EVENT — FORM SUBMIT
 // ============================================================
+
+async function updateInviteDropdown() {
+  let date = document.getElementById("newDate").value;
+  let time = document.getElementById("newTime").value;
+
+  if (!date || !time) return;
+
+  const token = localStorage.getItem("token");
+  if (!token) return;
+
+  try {
+    const url = `${API_USERS_AVAILABLITY}?date=${date}&time=${time}`;
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (response.ok) {
+      currentSlotUsers = await response.json();
+      
+      // Remove unavailable users from selection
+      selectedInvited = selectedInvited.filter(uid => {
+        let u = currentSlotUsers.find(cu => (cu.userId || cu.id || cu.username) === uid);
+        return u && u.isAvailable !== false;
+      });
+
+      buildInviteDropdown();
+      updateInviteLabel();
+      updateSelectedPreview();
+    } else {
+      console.error("Failed to fetch user availability");
+    }
+  } catch (error) {
+    console.error("Error fetching user availability:", error);
+  }
+}
+
+// Update the user availability list whenever the event date is changed
+document.getElementById("newDate").addEventListener("change", updateInviteDropdown);
+// Update the user availability list whenever the event time is changed
+document.getElementById("newTime").addEventListener("change", updateInviteDropdown);
+
 async function submitNewEvent() {
   let desc = document.getElementById("newDesc").value.trim();
   let date = document.getElementById("newDate").value;
@@ -619,6 +668,8 @@ function clearForm() {
   document.getElementById("newTime").value          = "09:00";
   document.getElementById("inviteAllCheck").checked = false;
   selectedInvited = [];
+  currentSlotUsers = [...allUsers];
+  buildInviteDropdown();
   updateInviteLabel();
   updateSelectedPreview();
   highlightSelected();
@@ -667,6 +718,6 @@ window.onclick = function(event) {
 // ============================================================
 // START — runs when the page first loads
 // ============================================================
-fetchUsers();           // fetch all users and fill dropdowns
+fetchAllUsers();           // fetch all users and fill the users filter dropdown
 setMinDate();           // disable past dates in the date picker
 fetchEvents();          // fetch and show all events on the dashboard
