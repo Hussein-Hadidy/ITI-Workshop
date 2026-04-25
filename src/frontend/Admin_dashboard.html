@@ -10,12 +10,13 @@
 <!-- SIDEBAR -->
 <div class="sidebar">
   <h2>Project <span>Cal</span></h2>
+  <p class="role">Admin User</p>
 
   <div class="user">
-    <div class="avatar">A</div>
+    <div id="avatar">A</div>
     <div>
-      <p style="margin:0">Alice Johnson</p>
-      <small>Administrator</small>
+      <p id="username">System Admin</p>
+      <small id="email">admin@calenderapp</small>
     </div>
     <button class="logout-btn" onclick="logout()" title="Logout">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -26,15 +27,10 @@
     </button>
   </div>
 
-  <p class="menu-label">MAIN</p>
+  <!-- menu items -->
   <div class="menu">
-    <div class="menu-item active" onclick="showPage('dashboard')">
-      <span class="menu-icon">🏠</span> Dashboard
-    </div>
-  </div>
-
-  <p class="menu-label">MAIN</p>
-  <div class="menu">
+    <div class="menu-item active" onclick="showPage('dashboard')"> 
+      Dashboard</div>
     <div class="menu-item" onclick="showPage('createEvent')">
       <span class="menu-icon">＋</span> Create Event
     </div>
@@ -150,6 +146,7 @@
   </div>
 </div>
 
+<script src="config.js"></script>
 <script src="Admin_dashboard.js"></script>
 </body>
 </html>
