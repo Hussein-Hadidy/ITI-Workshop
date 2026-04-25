@@ -79,15 +79,6 @@ var MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV",
 
 
 // ============================================================
-// SAVE EVENTS
-// Save the events array to localStorage so it persists on refresh
-// ============================================================
-function saveEvents() {
-  localStorage.setItem("adminEvents", JSON.stringify(events));
-}
-
-
-// ============================================================
 // PAGE NAVIGATION
 // Show the dashboard page or the create-event page
 // ============================================================
@@ -476,13 +467,15 @@ function toggleInviteAll() {
 // ============================================================
 // CREATE EVENT — FORM SUBMIT
 // ============================================================
-function createEvent() {
+async function submitNewEvent() {
   var desc = document.getElementById("newDesc").value.trim();
   var date = document.getElementById("newDate").value;
   var time = document.getElementById("newTime").value;
+  var inviteAll = document.getElementById("inviteAllCheck").checked;
 
   // Check that all fields are filled
   if (desc === "" || date === "" || time === "") {
+    console.error("Validation failed: Missing fields");
     alert("Please fill in Description, Date and Time.");
     return;
   }
@@ -491,34 +484,62 @@ function createEvent() {
   var today  = new Date();
   today.setHours(0, 0, 0, 0);
   var chosen = new Date(date);
+  // Add a timezone offset fix for strict comparisons
+  chosen.setMinutes(chosen.getMinutes() + chosen.getTimezoneOffset());
+  
   if (chosen < today) {
+    console.error(`Validation failed: Date ${date} is in the past (Today is ${today})`);
     alert("Cannot create event on a past date.");
     return;
   }
 
   // Check that at least one user is invited
-  if (selectedInvited.length === 0) {
+  if (selectedInvited.length === 0 && !inviteAll) {
+    console.error("Validation failed: No users invited");
     alert("Please invite at least one user.");
     return;
   }
 
-  // Build the new event object
-  var newEvent = {
-    id:      Date.now(),          // unique number based on current time
-    title:   desc,
-    date:    date,
-    time:    time,
-    emoji:   "📋",
-    invited: selectedInvited.slice() // .slice() makes a copy of the array
+  const token = localStorage.getItem("token");
+  if (!token) {
+    console.error("Validation failed: No token found");
+    alert("You must be logged in to create an event.");
+    return;
+  }
+
+  // Build the new event payload mapping to the API structure
+  const payload = {
+    description: desc,
+    date: date,
+    time: time,
+    invitedUserIDs: selectedInvited.slice(),
+    allAvailableUsers: inviteAll
   };
 
-  // Add to the top of the events list
-  events.unshift(newEvent);
-  saveEvents();
+  console.log("Validation passed. Sending payload to API:", payload);
 
-  // Clear the form and go back to the dashboard
-  clearForm();
-  showPage("dashboard");
+  try {
+    const response = await fetch(API_EVENTS, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (response.ok) {
+      // Clear the form and go back to the dashboard
+      clearForm();
+      showPage("dashboard");
+    } else {
+      const errorData = await response.json().catch(() => null);
+      alert("Failed to create event: " + (errorData && errorData.message ? errorData.message : response.statusText));
+    }
+  } catch (error) {
+    console.error("Error creating event:", error);
+    alert("Network error occurred while creating event.");
+  }
 }
 
 // Clear / reset all form fields
@@ -557,13 +578,19 @@ document.addEventListener("click", function(e) {
 });
 
 
-// ============================================================
-// LOGOUT
-// ============================================================
+/* LOGOUT */
 function logout() {
-  localStorage.removeItem("currentUser"); // remove the logged-in user
-  window.location.href = "login.html";    // redirect to login page
+  localStorage.clear();
+  window.location.href = "login.html";
 }
+
+// Close comment modal and comments panel when clicking outside of them For better UX
+window.onclick = function(event) {
+  const modal = document.getElementById("commentModal");
+  const panel = document.getElementById("commentsPanel");
+  if (event.target === modal) closeCommentModal();
+  if (event.target === panel) closeCommentsPanel();
+};
 
 
 // ============================================================
