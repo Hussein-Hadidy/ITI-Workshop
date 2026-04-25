@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register - Project Cal</title>
+  <link rel="stylesheet" href="Authentication.css">
+</head>
+
+<body>
+
+<div class="card">
+  <h1>Project Cal</h1>
+  <p class="subtitle">Online Calendar System</p>
+
+  <div class="tabs">
+    <a href="login.html" class="tab">Sign In</a>
+    <div class="tab active">Register</div>
+  </div>
+
+  <form id="registerForm">
+
+    <div class="row">
+      <div>
+        <label>FIRST NAME</label>
+        <input type="text" id="firstName">
+        <small class="error" id="firstNameError"></small>
+      </div>
+
+      <div>
+        <label>LAST NAME</label>
+        <input type="text" id="lastName">
+        <small class="error" id="lastNameError"></small>
+      </div>
+    </div>
+
+    <label>USERNAME</label>
+    <input type="text" id="username">
+    <small class="error" id="usernameError"></small>
+
+    <label>EMAIL</label>
+    <input type="email" id="email">
+    <small class="error" id="emailError"></small>
+
+    <div class="row">
+      <div>
+        <label>PASSWORD</label>
+        <input type="password" id="password">
+        <small class="error" id="passwordError"></small>
+      </div>
+
+      <div>
+        <label>CONFIRM</label>
+        <input type="password" id="confirm">
+        <small class="error" id="confirmError"></small>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button type="submit">Create Account →</button>
+      <button type="reset" class="reset">Reset</button>
+    </div>
+  </form>
+
+</div>
+<script src="config.js"></script>
+<script src="Authentication.js"></script>
+</body>
+</html>
