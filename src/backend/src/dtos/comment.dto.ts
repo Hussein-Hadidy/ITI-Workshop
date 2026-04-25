@@ -9,7 +9,6 @@ export const addCommentSchema = z.object({
     .min(1, 'userId is required'),
   text: z
     .string({ required_error: 'text is required' })
-    .trim()
     .min(1, 'text is required'),
 });
 

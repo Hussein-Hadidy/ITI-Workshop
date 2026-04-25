@@ -15,10 +15,6 @@ export function createApp(): express.Express {
 
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
-  app.get('/health', (_req, res) => {
-    res.json({ status: 'ok' });
-  });
-
   app.use('/api', authRoutes);
   app.use('/api', eventRoutes);
   app.use('/api', userRoutes);

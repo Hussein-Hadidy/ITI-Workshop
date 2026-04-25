@@ -2,29 +2,14 @@ import { z } from 'zod';
 
 const EMPTY_FIELD = 'Please fill out this field';
 const EMPTY_LOGIN = 'Please fill in all the fields';
-const NAME_REGEX = /^[A-Za-z0-9 ]+$/;
-const NAME_ERROR = 'Special characters are not allowed';
 
 export const registerSchema = z
   .object({
-    username: z
-      .string({ required_error: EMPTY_FIELD })
-      .trim()
-      .min(1, EMPTY_FIELD)
-      .regex(NAME_REGEX, NAME_ERROR),
-    firstName: z
-      .string({ required_error: EMPTY_FIELD })
-      .trim()
-      .min(1, EMPTY_FIELD)
-      .regex(NAME_REGEX, NAME_ERROR),
-    lastName: z
-      .string({ required_error: EMPTY_FIELD })
-      .trim()
-      .min(1, EMPTY_FIELD)
-      .regex(NAME_REGEX, NAME_ERROR),
+    username: z.string({ required_error: EMPTY_FIELD }).min(1, EMPTY_FIELD),
+    firstName: z.string({ required_error: EMPTY_FIELD }).min(1, EMPTY_FIELD),
+    lastName: z.string({ required_error: EMPTY_FIELD }).min(1, EMPTY_FIELD),
     email: z
       .string({ required_error: EMPTY_FIELD })
-      .trim()
       .min(1, EMPTY_FIELD)
       .email('Please enter a valid email'),
     password: z
@@ -41,22 +26,16 @@ export const registerSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['confirmPassword'],
-        message:
-          'Passwords do not match Please ensure both password fields are identical',
-      });
+        message: 'Passwords do not match',
+      }); // superRefine is used to add custom validation that depends on multiple fields, in this case we want to check if password and confirmPassword match
     }
   });
 
 export type RegisterUserDTO = z.infer<typeof registerSchema>;
 
 export const loginSchema = z.object({
-  username: z
-    .string({ required_error: EMPTY_LOGIN })
-    .trim()
-    .min(1, EMPTY_LOGIN),
-  password: z
-    .string({ required_error: EMPTY_LOGIN })
-    .min(1, EMPTY_LOGIN),
+  username: z.string({ required_error: EMPTY_LOGIN }).min(1, EMPTY_LOGIN),
+  password: z.string({ required_error: EMPTY_LOGIN }).min(1, EMPTY_LOGIN),
 });
 
 export type LoginDTO = z.infer<typeof loginSchema>;

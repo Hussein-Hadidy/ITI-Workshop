@@ -17,7 +17,7 @@ export function toFieldErrors(error: ZodError): Record<string, string> {
     const field = issue.path.join('.') || '_';
     if (!out[field]) out[field] = issue.message;
   }
-  return out;
+  return out; // it takes first error for each field, if there are multiple errors for the same field it will ignore the rest, this is to avoid overwhelming the client with too many errors for the same field, and to keep the error response simple.
 }
 
 export function validate<T extends ZodTypeAny>(schema: T, input: unknown): z.infer<T> {

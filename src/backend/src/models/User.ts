@@ -11,7 +11,6 @@ const userSchema = new Schema(
       type: String,
       required: true,
       unique: true,
-      lowercase: true,
     },
     password: { type: String, required: true },
     role: {
@@ -21,9 +20,9 @@ const userSchema = new Schema(
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true } // i added this to add createdAt and updatedAt fields
 );
 
-export type UserDoc = HydratedDocument<InferSchemaType<typeof userSchema>>;
+export type UserDoc = HydratedDocument<InferSchemaType<typeof userSchema>>; // this is used for typescript to know the type of the document returned by mongoose
 
 export const User = model('User', userSchema);

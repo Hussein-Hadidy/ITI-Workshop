@@ -25,7 +25,7 @@ export const UserService = {
   },
 
   async checkEmailExists(email: string): Promise<boolean> {
-    return (await User.exists({ email: email.toLowerCase() })) !== null;
+    return (await User.exists({ email })) !== null;
   },
 
   generateToken(user: UserDoc): string {
