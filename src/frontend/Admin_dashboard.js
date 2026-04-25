@@ -3,7 +3,7 @@
 // ============================================================
 
 // List of all users in the system
-var allUsers = [];
+let allUsers = [];
 
 async function fetchUsers() {
   const token = localStorage.getItem("token");
@@ -30,7 +30,7 @@ async function fetchUsers() {
   }
 }
 
-var events = [];
+let events = [];
 
 async function fetchEvents(dateFilter = "", usersFilter = "") {
   const token = localStorage.getItem("token");
@@ -69,13 +69,13 @@ async function fetchEvents(dateFilter = "", usersFilter = "") {
 }
 
 // Keeps track of which users are selected in the invite dropdown
-var selectedInvited = [];
+let selectedInvited = [];
 
 // Keeps track of which event we are commenting on
-var currentEventId = null;
+let currentEventId = null;
 
 // Month names used when showing the date box
-var MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+let MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 
 
 // ============================================================
@@ -91,8 +91,8 @@ function showPage(name) {
   document.getElementById("page-" + name).style.display = "";
 
   // Remove "active" style from all menu items
-  var menuItems = document.querySelectorAll(".menu-item");
-  for (var i = 0; i < menuItems.length; i++) {
+  let menuItems = document.querySelectorAll(".menu-item");
+  for (let i = 0; i < menuItems.length; i++) {
     menuItems[i].classList.remove("active");
   }
 
@@ -112,7 +112,7 @@ function showPage(name) {
 // Build and display the list of events on the dashboard
 // ============================================================
 function renderEvents(list) {
-  var container = document.getElementById("events-list");
+  let container = document.getElementById("events-list");
   container.innerHTML = ""; // Clear old content
 
   if (list.length === 0) {
@@ -120,17 +120,17 @@ function renderEvents(list) {
     return;
   }
 
-  for (var i = 0; i < list.length; i++) {
-    var e = list[i];
-    var parts = e.date ? e.date.split("-") : ["", "", ""];
-    var year  = parts[0];
-    var month = parts[1] ? MONTHS[parseInt(parts[1]) - 1] : ""; 
-    var day   = parts[2];                        
+  for (let i = 0; i < list.length; i++) {
+    let e = list[i];
+    let parts = e.date ? e.date.split("-") : ["", "", ""];
+    let year  = parts[0];
+    let month = parts[1] ? MONTHS[parseInt(parts[1]) - 1] : ""; 
+    let day   = parts[2];                        
 
-    var eventId = e.eventId || e.id;
-    var title = e.description || e.title;
+    let eventId = e.eventId || e.id;
+    let title = e.description || e.title;
 
-    var div = document.createElement("div");
+    let div = document.createElement("div");
     div.className = "event";
 
     div.innerHTML =
@@ -162,7 +162,7 @@ function renderEvents(list) {
 
 // Show or hide the date input
 function toggleDateFilter() {
-  var el = document.getElementById("filterDate");
+  let el = document.getElementById("filterDate");
   if (el.style.display === "none") {
     el.style.display = "inline-block";
   } else {
@@ -172,7 +172,7 @@ function toggleDateFilter() {
 
 // Show or hide the user filter dropdown
 function toggleUserFilter() {
-  var el = document.getElementById("filterUser");
+  let el = document.getElementById("filterUser");
   if (el.style.display === "none") {
     el.style.display = "inline-block";
   } else {
@@ -182,19 +182,19 @@ function toggleUserFilter() {
 
 // Filter the events list based on selected date and/or user
 function applyFilters() {
-  var dateVal = document.getElementById("filterDate").value;
-  var userVal = document.getElementById("filterUser").value;
+  let dateVal = document.getElementById("filterDate").value;
+  let userVal = document.getElementById("filterUser").value;
   fetchEvents(dateVal, userVal);
 }
 
 // Fill the "Filter by User" dropdown with all users
 function populateUserFilter() {
-  var sel = document.getElementById("filterUser");
+  let sel = document.getElementById("filterUser");
   sel.innerHTML = '<option value="">All Users</option>';
 
-  for (var i = 0; i < allUsers.length; i++) {
-    var u = allUsers[i];
-    var opt = document.createElement("option");
+  for (let i = 0; i < allUsers.length; i++) {
+    let u = allUsers[i];
+    let opt = document.createElement("option");
     opt.value       = u.userId || u.username;
     opt.textContent = u.username + " - " + u.email;
     sel.appendChild(opt);
@@ -220,7 +220,7 @@ function closeModal() {
 
 // Save the comment to localStorage
 function submitComment() {
-  var text = document.getElementById("commentText").value.trim();
+  let text = document.getElementById("commentText").value.trim();
 
   if (text === "") {
     alert("Empty comment");
@@ -228,11 +228,11 @@ function submitComment() {
   }
 
   // Get the logged-in user from localStorage
-  var user     = JSON.parse(localStorage.getItem("currentUser"));
-  var username = user ? user.username : "admin";
+  let user     = JSON.parse(localStorage.getItem("currentUser"));
+  let username = user ? user.username : "admin";
 
   // Load existing comments (or empty array if none)
-  var comments = JSON.parse(localStorage.getItem("comments")) || [];
+  let comments = JSON.parse(localStorage.getItem("comments")) || [];
 
   // Add the new comment
   comments.push({ eventId: currentEventId, user: username, text: text });
@@ -249,13 +249,13 @@ function submitComment() {
 // Show all comments for a specific event
 // ============================================================
 function showComments(id) {
-  var comments  = JSON.parse(localStorage.getItem("comments")) || [];
-  var panelList = document.getElementById("commentsPanelList");
+  let comments  = JSON.parse(localStorage.getItem("comments")) || [];
+  let panelList = document.getElementById("commentsPanelList");
   panelList.innerHTML = "";
 
   // Filter comments that belong to this event
-  var list = [];
-  for (var i = 0; i < comments.length; i++) {
+  let list = [];
+  for (let i = 0; i < comments.length; i++) {
     if (comments[i].eventId === id) {
       list.push(comments[i]);
     }
@@ -264,9 +264,9 @@ function showComments(id) {
   if (list.length === 0) {
     panelList.innerHTML = "<p style='color:#888;padding:10px'>No comments yet.</p>";
   } else {
-    for (var i = 0; i < list.length; i++) {
-      var c    = list[i];
-      var card = document.createElement("div");
+    for (let i = 0; i < list.length; i++) {
+      let c    = list[i];
+      let card = document.createElement("div");
       card.className = "comment-card";
       card.innerHTML =
         '<div class="comment-username">' + c.user + ' <span class="comment-label">(username)</span></div>' +
@@ -289,34 +289,34 @@ function closeCommentsPanel() {
 // ============================================================
 function showInvited(id) {
   // Find the event with this id
-  var ev = null;
-  for (var i = 0; i < events.length; i++) {
+  let ev = null;
+  for (let i = 0; i < events.length; i++) {
     if ((events[i].eventId || events[i].id) === id) {
       ev = events[i];
       break;
     }
   }
 
-  var list = document.getElementById("invitedPanelList");
+  let list = document.getElementById("invitedPanelList");
   list.innerHTML = "";
 
-  var invitedList = ev ? (ev.invitedUsers || ev.invited || []) : [];
+  let invitedList = ev ? (ev.invitedUsers || ev.invited || []) : [];
 
   if (invitedList.length === 0) {
     list.innerHTML = "<p style='color:#888;padding:14px'>No invited users.</p>";
   } else {
-    var grid = document.createElement("div");
+    let grid = document.createElement("div");
     grid.className = "invited-grid";
 
-    for (var i = 0; i < invitedList.length; i++) {
-      var userObj = invitedList[i];
+    for (let i = 0; i < invitedList.length; i++) {
+      let userObj = invitedList[i];
       
       // If the API returns objects { userId, username, email }
       // we use them directly. If it's the old array of strings, we map them.
       if (typeof userObj === "string") {
-        var username = userObj;
+        let username = userObj;
         userObj = null;
-        for (var j = 0; j < allUsers.length; j++) {
+        for (let j = 0; j < allUsers.length; j++) {
           if (allUsers[j].username === username) {
             userObj = allUsers[j];
             break;
@@ -325,7 +325,7 @@ function showInvited(id) {
       }
 
       if (userObj) {
-        var card = document.createElement("div");
+        let card = document.createElement("div");
         card.className = "invited-card";
         card.innerHTML =
           '<div class="invited-username">' + (userObj.username || "Unknown") + '</div>' +
@@ -351,7 +351,7 @@ function closeInvitedPanel() {
 
 // Show or hide the invite dropdown
 function toggleInviteDropdown() {
-  var dd = document.getElementById("inviteDropdown");
+  let dd = document.getElementById("inviteDropdown");
   if (dd.style.display === "none") {
     dd.style.display = "block";
   } else {
@@ -361,15 +361,18 @@ function toggleInviteDropdown() {
 
 // Build the list of users inside the invite dropdown
 function buildInviteDropdown() {
-  var dd = document.getElementById("inviteDropdown");
+  let dd = document.getElementById("inviteDropdown");
   dd.innerHTML = "";
 
-  for (var i = 0; i < allUsers.length; i++) {
-    var u    = allUsers[i];
-    var item = document.createElement("div");
+  for (let i = 0; i < allUsers.length; i++) {
+    let u    = allUsers[i];
+    let item = document.createElement("div");
+
+    let userIdentifier = u.userId || u.id || u.username;
 
     // Unavailable users get a different style class
     item.className = (u.available !== false) ? "dropdown-item" : "dropdown-item unavailable";
+    item.dataset.userId = userIdentifier;
 
     item.innerHTML =
       '<div>' +
@@ -380,11 +383,11 @@ function buildInviteDropdown() {
 
     // Only allow clicking on available users
     if (u.available !== false) {
-      (function(userIdentifier) {
+      (function(uid) {
         item.onclick = function() {
-          toggleUserSelection(userIdentifier);
+          toggleUserSelection(uid);
         };
-      })(u.userId || u.id || u.username);
+      })(userIdentifier);
     }
 
     dd.appendChild(item);
@@ -393,7 +396,7 @@ function buildInviteDropdown() {
 
 // Add or remove a user from the selectedInvited list when clicked
 function toggleUserSelection(username) {
-  var index = selectedInvited.indexOf(username);
+  let index = selectedInvited.indexOf(username);
 
   if (index !== -1) {
     // Already in list — remove them
@@ -410,10 +413,10 @@ function toggleUserSelection(username) {
 
 // Highlight which users are currently selected inside the dropdown
 function highlightSelected() {
-  var items = document.querySelectorAll(".dropdown-item:not(.unavailable)");
-  for (var i = 0; i < items.length; i++) {
-    var un = items[i].querySelector(".di-username").textContent;
-    if (selectedInvited.indexOf(un) !== -1) {
+  let items = document.querySelectorAll(".dropdown-item:not(.unavailable)");
+  for (let i = 0; i < items.length; i++) {
+    let uid = items[i].dataset.userId;
+    if (selectedInvited.indexOf(uid) !== -1) {
       items[i].classList.add("selected");
     } else {
       items[i].classList.remove("selected");
@@ -421,34 +424,56 @@ function highlightSelected() {
   }
 }
 
+// Helper to get user object by ID
+function getUserById(id) {
+  for (let i = 0; i < allUsers.length; i++) {
+    if ((allUsers[i].userId || allUsers[i].id || allUsers[i].username) === id) {
+      return allUsers[i];
+    }
+  }
+  return null;
+}
+
 // Update the text shown on the dropdown trigger button
 function updateInviteLabel() {
-  var lbl = document.getElementById("inviteLabel");
-  lbl.textContent = selectedInvited.length > 0 ? selectedInvited.join(", ") : "Select User";
+  let lbl = document.getElementById("inviteLabel");
+  if (selectedInvited.length > 0) {
+    let emails = [];
+    for (let i = 0; i < selectedInvited.length; i++) {
+      let u = getUserById(selectedInvited[i]);
+      emails.push(u && u.email ? u.email : selectedInvited[i]);
+    }
+    lbl.textContent = emails.join(", ");
+  } else {
+    lbl.textContent = "Select User";
+  }
 }
 
 // Show selected users as removable tags below the dropdown
 function updateSelectedPreview() {
-  var preview = document.getElementById("selectedUsersPreview");
+  let preview = document.getElementById("selectedUsersPreview");
   preview.innerHTML = "";
 
-  for (var i = 0; i < selectedInvited.length; i++) {
-    var u = selectedInvited[i];
+  for (let i = 0; i < selectedInvited.length; i++) {
+    let uid = selectedInvited[i];
+    let uObj = getUserById(uid);
+    let displayEmail = uObj && uObj.email ? uObj.email : uid;
+
     preview.innerHTML +=
-      '<span class="tag-chip">' + u +
-        ' <span onclick="toggleUserSelection(\'' + u + '\')" style="cursor:pointer">×</span>' +
+      '<span class="tag-chip">' + displayEmail +
+        ' <span onclick="toggleUserSelection(\'' + uid + '\')" style="cursor:pointer">×</span>' +
       '</span>';
   }
 }
 
 // "Invite All Available Users" checkbox handler
 function toggleInviteAll() {
-  var checked = document.getElementById("inviteAllCheck").checked;
+  let checked = document.getElementById("inviteAllCheck").checked;
 
   if (checked) {
     // Add all available users to the selection
     selectedInvited = [];
-    for (var i = 0; i < allUsers.length; i++) {
+    for (let i = 0; i < allUsers.length; i++) {
       if (allUsers[i].available !== false) {
         selectedInvited.push(allUsers[i].userId || allUsers[i].id || allUsers[i].username);
       }
@@ -468,10 +493,10 @@ function toggleInviteAll() {
 // CREATE EVENT — FORM SUBMIT
 // ============================================================
 async function submitNewEvent() {
-  var desc = document.getElementById("newDesc").value.trim();
-  var date = document.getElementById("newDate").value;
-  var time = document.getElementById("newTime").value;
-  var inviteAll = document.getElementById("inviteAllCheck").checked;
+  let desc = document.getElementById("newDesc").value.trim();
+  let date = document.getElementById("newDate").value;
+  let time = document.getElementById("newTime").value;
+  let inviteAll = document.getElementById("inviteAllCheck").checked;
 
   // Check that all fields are filled
   if (desc === "" || date === "" || time === "") {
@@ -481,9 +506,9 @@ async function submitNewEvent() {
   }
 
   // Check that the chosen date is not in the past
-  var today  = new Date();
+  let today  = new Date();
   today.setHours(0, 0, 0, 0);
-  var chosen = new Date(date);
+  let chosen = new Date(date);
   // Add a timezone offset fix for strict comparisons
   chosen.setMinutes(chosen.getMinutes() + chosen.getTimezoneOffset());
   
@@ -556,7 +581,7 @@ function clearForm() {
 
 // Prevent selecting past dates in the date picker
 function setMinDate() {
-  var today = new Date().toISOString().split("T")[0]; // "2026-04-24"
+  let today = new Date().toISOString().split("T")[0]; // "2026-04-24"
   document.getElementById("newDate").setAttribute("min", today);
 }
 
@@ -566,7 +591,7 @@ function setMinDate() {
 // ============================================================
 document.addEventListener("click", function(e) {
   // Close invite dropdown when clicking outside of it
-  var wrapper = document.getElementById("inviteDropdownWrapper");
+  let wrapper = document.getElementById("inviteDropdownWrapper");
   if (wrapper && !wrapper.contains(e.target)) {
     document.getElementById("inviteDropdown").style.display = "none";
   }
