@@ -555,7 +555,10 @@ function clearForm() {
   document.getElementById("inviteDropdown").style.display = "none";
 }
 
-// Prevent selecting past dates in the date picker
+// ============================================================
+// DATE & TIME LOGIC
+// ============================================================
+
 // Prevent selecting past dates in the date picker
 function updateMinDate() {
   const now = new Date();
