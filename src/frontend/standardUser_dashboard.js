@@ -2,16 +2,25 @@ let events = [];
 
 const container = document.getElementById("events");
 
-function render(list) {
-  container.innerHTML = "";
+// ============================================================
+// RENDER EVENTS
+// Build and display the list of events on the dashboard
+// ============================================================
+function renderEvents(list) {
+  container.innerHTML = ""; // Clear old content
 
-  list.forEach(e => {
+  if (list.length === 0) {
+    container.innerHTML = "<p style='color:#888;padding:10px'>No events found.</p>";
+    return;
+  }
+
+  list.forEach(event => {
     const div = document.createElement("div");
     div.className = "event";
 
     let year = "", month = "", day = "";
-    if (e.date) {
-      const parts = e.date.split("-");
+    if (event.date) {
+      const parts = event.date.split("-");
       if (parts.length === 3) {
         year = parts[0];
         const mIndex = parseInt(parts[1], 10) - 1;
@@ -21,8 +30,8 @@ function render(list) {
       }
     }
 
-    const eventId = e.id || e.eventId;
-    const title = e.title || e.description;
+    const eventId = event.id || event.eventId;
+    const title = event.title || event.description;
 
     div.innerHTML =
       '<div class="event-left">' +
@@ -33,7 +42,7 @@ function render(list) {
         '</div>' +
         '<div class="event-info">' +
           '<b> ' + title + '</b>' +
-          '<div class="event-time"> ' + e.time + '</div>' +
+          '<div class="event-time"> ' + event.time + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="actions">' +
@@ -83,7 +92,7 @@ async function fetchEvents(dateFilter = "") {
 
     if (response.ok) {
       events = await response.json();
-      render(events);
+      renderEvents(events);
     } else {
       console.error("Failed to fetch events:", response.statusText);
     }

@@ -76,10 +76,6 @@ let selectedInvited = [];
 // Keeps track of which event we are commenting on
 let currentEventId = null;
 
-// Month names used when showing the date box
-let MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-
-
 // ============================================================
 // PAGE NAVIGATION
 // Show the dashboard page or the create-event page
@@ -122,18 +118,24 @@ function renderEvents(list) {
     return;
   }
 
-  for (let i = 0; i < list.length; i++) {
-    let e = list[i];
-    let parts = e.date ? e.date.split("-") : ["", "", ""];
-    let year  = parts[0];
-    let month = parts[1] ? MONTHS[parseInt(parts[1]) - 1] : ""; 
-    let day   = parts[2];                        
-
-    let eventId = e.eventId || e.id;
-    let title = e.description || e.title;
-
-    let div = document.createElement("div");
+  list.forEach(event => {
+    const div = document.createElement("div");
     div.className = "event";
+
+    let year = "", month = "", day = "";
+    if (event.date) {
+      const parts = event.date.split("-");
+      if (parts.length === 3) {
+        year = parts[0];
+        const mIndex = parseInt(parts[1], 10) - 1;
+        const mNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        month = mNames[mIndex] || parts[1];
+        day = parts[2];
+      }
+    }
+
+    const eventId = event.id || event.eventId;
+    const title = event.title || event.description;
 
     div.innerHTML =
       '<div class="event-left">' +
@@ -144,7 +146,7 @@ function renderEvents(list) {
         '</div>' +
         '<div class="event-info">' +
           '<b> ' + title + '</b>' +
-          '<div class="event-time"> ' + e.time + '</div>' +
+          '<div class="event-time"> ' + event.time + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="actions">' +
@@ -154,7 +156,7 @@ function renderEvents(list) {
       '</div>';
 
     container.appendChild(div);
-  }
+  });
 }
 
 
