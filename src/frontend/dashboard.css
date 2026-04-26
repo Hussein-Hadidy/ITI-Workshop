@@ -508,3 +508,49 @@ textarea {
   cursor: pointer;
 }
 .btn-clear:hover { background: #f5f3f0; }
+
+.error {
+  color: red;
+  font-size: 12px;
+  display: block;
+  margin-top: 4px;
+}
+
+/* Time Dropdown Specifics */
+.time-trigger {
+  padding-right: 0 !important;
+  position: relative;
+  overflow: hidden;
+  border-color: #ddd;
+  background: #fff;
+}
+.time-clock-icon {
+  background: #252525;
+  color: #fff;
+  width: 44px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 0;
+  top: 0;
+  pointer-events: none;
+}
+.time-dropdown {
+  max-height: 200px;
+  overflow-y: auto;
+}
+/* Scrollbar styling */
+.time-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+.time-dropdown::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 10px;
+}
+.time-dropdown .dropdown-item {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #333;
+}

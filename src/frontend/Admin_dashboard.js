@@ -4,6 +4,7 @@
 
 // List of all users in the system
 let allUsers = [];
+// Users available for the currently selected slot
 let currentSlotUsers = [];
 
 async function fetchAllUsers() {
@@ -136,23 +137,25 @@ function renderEvents(list) {
     const eventId = event.id || event.eventId;
     const title = event.title || event.description;
 
-    div.innerHTML =
-      '<div class="event-left">' +
-        '<div class="date-box">' +
-          '<b class="date-day">'      + day   + '</b>' +
-          '<span class="date-month">' + month + '</span>' +
-          '<span class="date-year">'  + year  + '</span>' +
-        '</div>' +
-        '<div class="event-info">' +
-          '<b> ' + title + '</b>' +
-          '<div class="event-time"> ' + event.time + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="actions">' +
-        '<button class="btn-action btn-comment"       onclick="openCommentModal(\''    + eventId + '\')">COMMENT</button>' +
-        '<button class="btn-action btn-show-invited"  onclick="showInvited(\''  + eventId + '\')">SHOW ALL INVITED USERS</button>' +
-        '<button class="btn-action btn-show-comments" onclick="showComments(\'' + eventId + '\')">SHOW ALL COMMENTS</button>' +
-      '</div>';
+    const displayTime = event.time ? formatAMPM(event.time) : "";
+
+    div.innerHTML = `
+      <div class="event-left">
+        <div class="date-box">
+          <b class="date-day">${day}</b>
+          <span class="date-month">${month}</span>
+          <span class="date-year">${year}</span>
+        </div>
+        <div class="event-info">
+          <b>${title}</b>
+          <div class="event-time">${displayTime}</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-action btn-comment" onclick="openCommentModal('${eventId}')">COMMENT</button>
+        <button class="btn-action btn-show-invited" onclick="showInvited('${eventId}')">SHOW ALL INVITED USERS</button>
+        <button class="btn-action btn-show-comments" onclick="showComments('${eventId}')">SHOW ALL COMMENTS</button>
+      </div>`;
 
     container.appendChild(div);
   });
@@ -289,26 +292,26 @@ function buildInviteDropdown() {
   dd.innerHTML = "";
 
   for (let i = 0; i < currentSlotUsers.length; i++) {
-    let u    = currentSlotUsers[i];
+    let user    = currentSlotUsers[i];
     let item = document.createElement("div");
 
-    let userIdentifier = u.userId || u.id || u.username;
-    let isAvail = (u.isAvailable !== false);
+    let userIdentifier = user.userId || user.username;
 
     // Unavailable users get a different style class
-    item.className = isAvail ? "dropdown-item" : "dropdown-item unavailable";
-    item.dataset.userId = userIdentifier;
+    item.className = user.isAvailable ? "dropdown-item" : "dropdown-item unavailable";
+    // Store the User's ID directly on the HTML element to use it later
+    item.dataset.userId = userIdentifier; 
 
     item.innerHTML =
       '<div>' +
-        '<div class="di-username" style="' + (isAvail ? 'color: black;' : '') + '">' + 
-          (u.username || "Unknown") + ' - ' + (u.email || "") + 
+        '<div class="di-username" style="' + (user.isAvailable ? 'color: black;' : '') + '">' + 
+          (user.username || "Unknown") + ' - ' + (user.email || "") + 
         '</div>' +
       '</div>' +
-      (isAvail ? "" : '<span class="not-available-tag">Not Available</span>');
+      (user.isAvailable ? "" : '<span class="not-available-tag">Not Available</span>');
 
     // Only allow clicking on available users
-    if (isAvail) {
+    if (user.isAvailable) {
       (function(uid) {
         item.onclick = function() {
           toggleUserSelection(uid);
@@ -441,11 +444,13 @@ async function updateInviteDropdown() {
     if (response.ok) {
       currentSlotUsers = await response.json();
       
-      // Remove unavailable users from selection
-      selectedInvited = selectedInvited.filter(uid => {
-        let u = currentSlotUsers.find(cu => (cu.userId || cu.id || cu.username) === uid);
-        return u && u.isAvailable !== false;
-      });
+      // Get IDs of all users who are currently available
+      const availableIds = currentSlotUsers
+        .filter(user => user.isAvailable !== false)
+        .map(user => user.userId || user.id || user.username);
+
+      // Only keep users who are in the available list
+      selectedInvited = selectedInvited.filter(userId => availableIds.includes(userId));
 
       buildInviteDropdown();
       updateInviteLabel();
@@ -460,7 +465,10 @@ async function updateInviteDropdown() {
 
 
 // Update the user availability list whenever the event date is changed
-document.getElementById("newDate").addEventListener("change", updateInviteDropdown);
+document.getElementById("newDate").addEventListener("change", function() {
+  buildTimeSlots(); // Re-build slots based on new date (Today vs Future)
+  updateInviteDropdown();
+});
 // Update the user availability list whenever the event time is changed
 document.getElementById("newTime").addEventListener("change", updateInviteDropdown);
 
@@ -477,17 +485,13 @@ async function submitNewEvent() {
     return;
   }
 
-  // Check that the chosen date is not in the past
-  let today  = new Date();
-  today.setHours(0, 0, 0, 0);
-  let chosen = new Date(date);
-  // Add a timezone offset fix for strict comparisons
-  chosen.setMinutes(chosen.getMinutes() + chosen.getTimezoneOffset());
-  
-  if (chosen < today) {
-    console.error(`Validation failed: Date ${date} is in the past (Today is ${today})`);
-    alert("Cannot create event on a past date.");
-    return;
+  // Keep track of time&date
+  const timeVal = document.getElementById("newTime").value;
+  const now = new Date();
+  const chosenDateTime = new Date(`${date}T${timeVal}`);
+
+  if (chosenDateTime < now) {
+    console.error(`Validation failed: Selected time ${date} ${timeVal} is in the past.`);
   }
 
   // Check that at least one user is invited
@@ -544,6 +548,8 @@ function clearForm() {
   document.getElementById("newDesc").value          = "";
   document.getElementById("newDate").value          = "";
   document.getElementById("newTime").value          = "09:00";
+  document.getElementById("timeLabel").textContent  = "09:00 AM";
+  buildTimeSlots(); 
   document.getElementById("inviteAllCheck").checked = false;
   selectedInvited = [];
   currentSlotUsers = [...allUsers];
@@ -554,10 +560,131 @@ function clearForm() {
   document.getElementById("inviteDropdown").style.display = "none";
 }
 
+// ============================================================
+// DATE & TIME LOGIC
+// ============================================================
+
 // Prevent selecting past dates in the date picker
-function setMinDate() {
-  let today = new Date().toISOString().split("T")[0]; // "2026-04-24"
-  document.getElementById("newDate").setAttribute("min", today);
+function updateMinDate() {
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  document.getElementById("newDate").setAttribute("min", todayStr);
+}
+
+function toggleTimeDropdown() {
+  const dd = document.getElementById("timeDropdown");
+  if (dd.style.display === "none") {
+    dd.style.display = "block";
+  } else {
+    dd.style.display = "none";
+  }
+}
+
+function selectTimeSlot(val, display) {
+  document.getElementById("newTime").value = val;
+  document.getElementById("timeLabel").textContent = display;
+  document.getElementById("timeDropdown").style.display = "none";
+  updateInviteDropdown();
+  updateMinTime();
+}
+
+function formatAMPM(time24) {
+  let [h, m] = time24.split(":");
+  let hh = parseInt(h);
+  let ampm = hh >= 12 ? "PM" : "AM";
+  hh = hh % 12;
+  hh = hh ? hh : 12; 
+  return `${String(hh).padStart(2, '0')}:${m} ${ampm}`;
+}
+
+// Generate 30-minute slots for the custom dropdown
+function buildTimeSlots() {
+  const sel = document.getElementById("timeDropdown");
+  const dateInput = document.getElementById("newDate");
+  const timeInput = document.getElementById("newTime");
+  const timeLabel = document.getElementById("timeLabel");
+  if (!sel) return;
+  
+  sel.innerHTML = "";
+  
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const todayStr = `${year}-${month}-${day}`;
+
+  let minTime = "00:00";
+  if (dateInput.value === todayStr) {
+    let hh = now.getHours();
+    let mm = now.getMinutes();
+
+    // Round up to the next 30-min slot
+    if (mm >= 0 && mm < 30) mm = 30;
+    else { mm = 0; hh++; }
+    
+    if (hh >= 24) minTime = "23:59";
+    else minTime = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  }
+
+  let firstVal = null;
+  let firstDisplay = null;
+
+  for (let h = 0; h < 24; h++) {
+    for (let m = 0; m < 60; m += 30) {
+      const hh = String(h).padStart(2, "0");
+      const mm = String(m).padStart(2, "0");
+      const val = `${hh}:${mm}`;
+      
+      if (val < minTime) continue;
+
+      const display = formatAMPM(val);
+      if (!firstVal) {
+        firstVal = val;
+        firstDisplay = display;
+      }
+
+      const item = document.createElement("div");
+      item.className = "dropdown-item";
+      item.textContent = display;
+      item.onclick = () => selectTimeSlot(val, display);
+      sel.appendChild(item);
+    }
+  }
+
+  // If current value is now invalid (or empty), pick the first available
+  if (timeInput.value < minTime || !timeInput.value) {
+    if (firstVal) {
+      timeInput.value = firstVal;
+      timeLabel.textContent = firstDisplay;
+    } else {
+      timeInput.value = "";
+      timeLabel.textContent = "No Slots Today";
+    }
+  }
+}
+
+// Ensure selected time is still valid
+function updateMinTime() {
+  const dateInput = document.getElementById("newDate");
+  const timeInput = document.getElementById("newTime");
+  if (!dateInput || !timeInput) return;
+
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+  if (dateInput.value === todayStr) {
+    let hh = now.getHours();
+    let mm = now.getMinutes();
+    
+    if (mm >= 0 && mm < 30) mm = 30;
+    else { mm = 0; hh++; }
+    
+    const minTime = hh >= 24 ? "23:59" : `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+
+    if (timeInput.value < minTime) {
+      buildTimeSlots(); // This will auto-select the first available slot
+    }
+  }
 }
 
 
@@ -573,12 +700,18 @@ document.addEventListener("click", function(e) {
 
   // Close overlays when clicking their dark background
   if (e.target === document.getElementById("invitedPanel"))  closeInvitedPanel();
+
+  // Close time dropdown when clicking outside
+  let timeWrapper = document.getElementById("timeDropdownWrapper");
+  if (timeWrapper && !timeWrapper.contains(e.target)) {
+    document.getElementById("timeDropdown").style.display = "none";
+  }
 });
 
 
-// ============================================================
 // START — runs when the page first loads
 // ============================================================
 fetchAllUsers();           // fetch all users and fill the users filter dropdown
-setMinDate();           // disable past dates in the date picker
-fetchEvents();          // fetch and show all events on the dashboard
+updateMinDate();           // set min attribute on date picker
+buildTimeSlots();          // populate initial time intervals (and auto-select first)
+fetchEvents();             // fetch and show all events on the dashboard
