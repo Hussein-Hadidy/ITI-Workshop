@@ -29,9 +29,9 @@
 
   <!-- menu items -->
   <div class="menu">
-    <div class="menu-item active" onclick="showPage('dashboard')"> 
+    <div class="menu-item active" onclick="window.location.href='Admin_dashboard.html'"> 
       Dashboard</div>
-    <div class="menu-item" onclick="showPage('createEvent')">
+    <div class="menu-item" onclick="window.location.href='Admin_createEvent.html'">
       <span class="menu-icon">＋</span> Create Event
     </div>
   </div>
@@ -67,62 +67,7 @@
       </div>
       <div id="events-list"></div>
     </div>
-  </div>
-
-  <!-- ===== CREATE EVENT PAGE ===== -->
-  <div id="page-createEvent" style="display:none">
-    <h2>Create Event</h2>
-    <div class="card">
-      <div class="create-form-card">
-        <h3>Create New Event</h3>
-
-        <label class="form-label">DESCRIPTION</label>
-        <input type="text" id="newDesc" class="form-input" placeholder="e.g. Q2 Planning Meeting">
-
-        <label class="form-label">DATE</label>
-        <input type="date" id="newDate" class="form-input">
-
-        <label class="form-label">TIME</label>
-        <div class="custom-select-wrapper" id="timeDropdownWrapper">
-          <div class="custom-select-trigger time-trigger" onclick="toggleTimeDropdown()">
-            <span id="timeLabel">Select Time</span>
-            <div class="time-clock-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            </div>
-          </div>
-          <div class="custom-select-dropdown time-dropdown" id="timeDropdown" style="display:none">
-            <!-- populated by JS -->
-          </div>
-          <input type="hidden" id="newTime" value="">
-        </div>
-
-        <label class="form-label">INVITE</label>
-        <div class="custom-select-wrapper" id="inviteDropdownWrapper">
-          <div class="custom-select-trigger" onclick="toggleInviteDropdown()">
-            <span id="inviteLabel">Select User</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
-          <div class="custom-select-dropdown" id="inviteDropdown" style="display:none">
-            <!-- populated by JS -->
-          </div>
-        </div>
-
-        <div class="invite-all-row">
-          <label class="invite-all-label">
-            <input type="checkbox" id="inviteAllCheck" onchange="toggleInviteAll()">
-            INVITE ALL AVAILABLE USERS
-          </label>
-        </div>
-
-        <div id="selectedUsersPreview" class="selected-users-preview"></div>
-
-        <div class="form-actions">
-          <button class="btn-create" onclick="submitNewEvent()">Create Event</button>
-          <button class="btn-clear" onclick="clearForm()">Clear</button>
-        </div>
-      </div>
-    </div>
-  </div>
+</div>
 
 </div>
 
