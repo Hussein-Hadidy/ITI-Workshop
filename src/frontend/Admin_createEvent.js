@@ -1,45 +1,7 @@
-// ============================================================
-// DATA
-// ============================================================
-
-// List of all users in the system
-let allUsers = [];
 // Users available for the currently selected slot
 let currentSlotUsers = [];
 // Keeps track of which users are selected in the invite dropdown
 let selectedInvited = [];
-
-async function fetchAllUsers() {
-  const token = localStorage.getItem("token");
-  if (!token) {
-    window.location.href = "login.html";
-    return;
-  }
-
-  try {
-    const response = await fetch(API_USERS, {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json"
-      }
-    });
-
-    if (response.ok) {
-      allUsers = await response.json();
-      currentSlotUsers = [...allUsers];
-      buildInviteDropdown();
-    } else {
-      console.error("Failed to fetch users:", response.statusText);
-    }
-  } catch (error) {
-    console.error("Error fetching users:", error);
-  }
-}
-
-// ============================================================
-// INVITE DROPDOWN LOGIC
-// ============================================================
 
 function toggleInviteDropdown() {
   let dd = document.getElementById("inviteDropdown");
@@ -111,9 +73,9 @@ function highlightSelected() {
 }
 
 function getUserById(id) {
-  for (let i = 0; i < allUsers.length; i++) {
-    if ((allUsers[i].userId || allUsers[i].id || allUsers[i].username) === id) {
-      return allUsers[i];
+  for (let i = 0; i < currentSlotUsers.length; i++) {
+    if ((currentSlotUsers[i].userId || currentSlotUsers[i].id || currentSlotUsers[i].username) === id) {
+      return currentSlotUsers[i];
     }
   }
   return null;
@@ -167,10 +129,6 @@ function toggleInviteAll() {
   updateSelectedPreview();
   highlightSelected();
 }
-
-// ============================================================
-// AVAILABILITY LOGIC
-// ============================================================
 
 async function updateInviteDropdown() {
   let date = document.getElementById("newDate").value;
@@ -283,7 +241,7 @@ function clearForm() {
   buildTimeSlots(); 
   document.getElementById("inviteAllCheck").checked = false;
   selectedInvited = [];
-  currentSlotUsers = [...allUsers];
+  currentSlotUsers = [];
   buildInviteDropdown();
   updateInviteLabel();
   updateSelectedPreview();
@@ -437,6 +395,6 @@ document.addEventListener("click", function(e) {
 });
 
 // START
-fetchAllUsers();
 updateMinDate();
 buildTimeSlots();
+updateInviteDropdown();
