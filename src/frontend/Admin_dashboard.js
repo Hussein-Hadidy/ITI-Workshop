@@ -136,23 +136,25 @@ function renderEvents(list) {
     const eventId = event.id || event.eventId;
     const title = event.title || event.description;
 
-    div.innerHTML =
-      '<div class="event-left">' +
-        '<div class="date-box">' +
-          '<b class="date-day">'      + day   + '</b>' +
-          '<span class="date-month">' + month + '</span>' +
-          '<span class="date-year">'  + year  + '</span>' +
-        '</div>' +
-        '<div class="event-info">' +
-          '<b> ' + title + '</b>' +
-          '<div class="event-time"> ' + event.time + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="actions">' +
-        '<button class="btn-action btn-comment"       onclick="openCommentModal(\''    + eventId + '\')">COMMENT</button>' +
-        '<button class="btn-action btn-show-invited"  onclick="showInvited(\''  + eventId + '\')">SHOW ALL INVITED USERS</button>' +
-        '<button class="btn-action btn-show-comments" onclick="showComments(\'' + eventId + '\')">SHOW ALL COMMENTS</button>' +
-      '</div>';
+    const displayTime = event.time ? formatAMPM(event.time) : "";
+
+    div.innerHTML = `
+      <div class="event-left">
+        <div class="date-box">
+          <b class="date-day">${day}</b>
+          <span class="date-month">${month}</span>
+          <span class="date-year">${year}</span>
+        </div>
+        <div class="event-info">
+          <b>${title}</b>
+          <div class="event-time">${displayTime}</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-action btn-comment" onclick="openCommentModal('${eventId}')">COMMENT</button>
+        <button class="btn-action btn-show-invited" onclick="showInvited('${eventId}')">SHOW ALL INVITED USERS</button>
+        <button class="btn-action btn-show-comments" onclick="showComments('${eventId}')">SHOW ALL COMMENTS</button>
+      </div>`;
 
     container.appendChild(div);
   });
@@ -289,11 +291,11 @@ function buildInviteDropdown() {
   dd.innerHTML = "";
 
   for (let i = 0; i < currentSlotUsers.length; i++) {
-    let u    = currentSlotUsers[i];
+    let user    = currentSlotUsers[i];
     let item = document.createElement("div");
 
-    let userIdentifier = u.userId || u.id || u.username;
-    let isAvail = (u.isAvailable !== false);
+    let userIdentifier = user.userId || user.username;
+    let isAvail = (user.isAvailable !== false);
 
     // Unavailable users get a different style class
     item.className = isAvail ? "dropdown-item" : "dropdown-item unavailable";
@@ -302,7 +304,7 @@ function buildInviteDropdown() {
     item.innerHTML =
       '<div>' +
         '<div class="di-username" style="' + (isAvail ? 'color: black;' : '') + '">' + 
-          (u.username || "Unknown") + ' - ' + (u.email || "") + 
+          (user.username || "Unknown") + ' - ' + (user.email || "") + 
         '</div>' +
       '</div>' +
       (isAvail ? "" : '<span class="not-available-tag">Not Available</span>');
@@ -441,11 +443,13 @@ async function updateInviteDropdown() {
     if (response.ok) {
       currentSlotUsers = await response.json();
       
-      // Remove unavailable users from selection
-      selectedInvited = selectedInvited.filter(uid => {
-        let u = currentSlotUsers.find(cu => (cu.userId || cu.id || cu.username) === uid);
-        return u && u.isAvailable !== false;
-      });
+      // Get IDs of all users who are currently available
+      const availableIds = currentSlotUsers
+        .filter(user => user.isAvailable !== false)
+        .map(user => user.userId || user.id || user.username);
+
+      // Only keep users who are in the available list
+      selectedInvited = selectedInvited.filter(userId => availableIds.includes(userId));
 
       buildInviteDropdown();
       updateInviteLabel();
