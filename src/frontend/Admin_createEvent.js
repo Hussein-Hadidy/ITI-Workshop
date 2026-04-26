@@ -3,6 +3,16 @@ let currentSlotUsers = [];
 // Keeps track of which users are selected in the invite dropdown
 let selectedInvited = [];
 
+function getUserById(id) {
+  for (let i = 0; i < currentSlotUsers.length; i++) {
+    if ((currentSlotUsers[i].userId || currentSlotUsers[i].id) === id) {
+      return currentSlotUsers[i];
+    }
+  }
+  return null;
+}
+
+
 function toggleInviteDropdown() {
   let dd = document.getElementById("inviteDropdown");
   if (dd.style.display === "none") {
@@ -21,7 +31,7 @@ function buildInviteDropdown() {
     let user = currentSlotUsers[i];
     let item = document.createElement("div");
 
-    let userIdentifier = user.userId || user.username;
+    let userIdentifier = user.userId || user.id || user.username;
 
     item.className = user.isAvailable !== false ? "dropdown-item" : "dropdown-item unavailable";
     item.dataset.userId = userIdentifier; 
@@ -46,13 +56,15 @@ function buildInviteDropdown() {
   }
 }
 
-function toggleUserSelection(username) {
-  let index = selectedInvited.indexOf(username);
-
+function toggleUserSelection(userId) {
+  let index = selectedInvited.indexOf(userId);
+  // check if the user is already selected
   if (index !== -1) {
+    // remove the user from the selected list
     selectedInvited.splice(index, 1);
   } else {
-    selectedInvited.push(username);
+    // add the user to the selected list
+    selectedInvited.push(userId);
   }
 
   updateInviteLabel();
@@ -72,22 +84,14 @@ function highlightSelected() {
   }
 }
 
-function getUserById(id) {
-  for (let i = 0; i < currentSlotUsers.length; i++) {
-    if ((currentSlotUsers[i].userId || currentSlotUsers[i].id || currentSlotUsers[i].username) === id) {
-      return currentSlotUsers[i];
-    }
-  }
-  return null;
-}
 
 function updateInviteLabel() {
   let lbl = document.getElementById("inviteLabel");
   if (selectedInvited.length > 0) {
     let emails = [];
     for (let i = 0; i < selectedInvited.length; i++) {
-      let u = getUserById(selectedInvited[i]);
-      emails.push(u && u.email ? u.email : selectedInvited[i]);
+      let user = getUserById(selectedInvited[i]);
+      emails.push(user && user.email ? user.email : selectedInvited[i]);
     }
     lbl.textContent = emails.join(", ");
   } else {
@@ -117,7 +121,7 @@ function toggleInviteAll() {
   if (checked) {
     selectedInvited = [];
     for (let i = 0; i < currentSlotUsers.length; i++) {
-      if (currentSlotUsers[i].isAvailable !== false) {
+      if (currentSlotUsers[i].isAvailable === true) {
         selectedInvited.push(currentSlotUsers[i].userId);
       }
     }
@@ -179,6 +183,7 @@ async function submitNewEvent() {
   let time = document.getElementById("newTime").value;
   let inviteAll = document.getElementById("inviteAllCheck").checked;
 
+  // TODO: make the validation more user-friendly
   if (desc === "" || date === "" || time === "") {
     alert("Please fill in Description, Date and Time.");
     return;
@@ -191,11 +196,13 @@ async function submitNewEvent() {
     console.error(`Validation failed: Selected time ${date} ${time} is in the past.`);
   }
 
+  // TODO: make the validation more user-friendly
   if (selectedInvited.length === 0 && !inviteAll) {
     alert("Please invite at least one user.");
     return;
   }
 
+  // TODO: make the validation more user-friendly
   const token = localStorage.getItem("token");
   if (!token) {
     alert("You must be logged in to create an event.");
@@ -276,14 +283,6 @@ function selectTimeSlot(val, display) {
   updateMinTime();
 }
 
-function formatAMPM(time24) {
-  let [h, m] = time24.split(":");
-  let hh = parseInt(h);
-  let ampm = hh >= 12 ? "PM" : "AM";
-  hh = hh % 12;
-  hh = hh ? hh : 12; 
-  return `${String(hh).padStart(2, '0')}:${m} ${ampm}`;
-}
 
 function buildTimeSlots() {
   const sel = document.getElementById("timeDropdown");
