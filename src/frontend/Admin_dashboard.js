@@ -4,6 +4,7 @@
 
 // List of all users in the system
 let allUsers = [];
+// Users available for the currently selected slot
 let currentSlotUsers = [];
 
 async function fetchAllUsers() {
@@ -295,22 +296,22 @@ function buildInviteDropdown() {
     let item = document.createElement("div");
 
     let userIdentifier = user.userId || user.username;
-    let isAvail = (user.isAvailable !== false);
 
     // Unavailable users get a different style class
-    item.className = isAvail ? "dropdown-item" : "dropdown-item unavailable";
-    item.dataset.userId = userIdentifier;
+    item.className = user.isAvailable ? "dropdown-item" : "dropdown-item unavailable";
+    // Store the User's ID directly on the HTML element to use it later
+    item.dataset.userId = userIdentifier; 
 
     item.innerHTML =
       '<div>' +
-        '<div class="di-username" style="' + (isAvail ? 'color: black;' : '') + '">' + 
+        '<div class="di-username" style="' + (user.isAvailable ? 'color: black;' : '') + '">' + 
           (user.username || "Unknown") + ' - ' + (user.email || "") + 
         '</div>' +
       '</div>' +
-      (isAvail ? "" : '<span class="not-available-tag">Not Available</span>');
+      (user.isAvailable ? "" : '<span class="not-available-tag">Not Available</span>');
 
     // Only allow clicking on available users
-    if (isAvail) {
+    if (user.isAvailable) {
       (function(uid) {
         item.onclick = function() {
           toggleUserSelection(uid);
