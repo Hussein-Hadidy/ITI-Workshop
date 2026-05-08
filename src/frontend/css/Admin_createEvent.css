@@ -1,0 +1,174 @@
+/* ============================================================
+   CREATE EVENT FORM (admin)
+   ============================================================ */
+.create-form-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 30px 32px;
+  max-width: 520px;
+}
+.create-form-card h3 { margin: 0 0 24px; font-size: 18px; font-weight: 700; }
+
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.8px;
+  color: #666;
+  margin-bottom: 6px;
+  margin-top: 18px;
+}
+.form-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fafaf8;
+  color: #222;
+  outline: none;
+}
+.form-input:focus { border-color: #b89a4a; }
+
+/* Custom invite dropdown */
+.custom-select-wrapper { position: relative; width: 100%; }
+.custom-select-trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fafaf8;
+  cursor: pointer;
+  font-size: 14px;
+  color: #444;
+}
+.custom-select-trigger:hover { border-color: #b89a4a; }
+.custom-select-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0; right: 0;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  z-index: 200;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  max-height: 240px;
+  overflow-y: auto;
+}
+.dropdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid #f0ede9;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.dropdown-item:last-child       { border-bottom: none; }
+.dropdown-item:hover:not(.unavailable) { background: #f5f2ec; }
+.dropdown-item.selected         { background: #fdf4dc; }
+.dropdown-item.unavailable      { opacity: 0.5; cursor: not-allowed; }
+.di-username { font-size: 14px; font-weight: 600; color: #222; }
+.di-email    { font-size: 12px; color: #888; }
+.not-available-tag { font-size: 11px; color: #d32f2f; white-space: nowrap; }
+
+/* Invite all checkbox */
+.invite-all-row  { margin-top: 14px; }
+.invite-all-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #c49a2a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.invite-all-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: #fff; }
+
+/* Selected user tags */
+.selected-users-preview { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag-chip {
+  background: #f0e8d0;
+  border: 1px solid #c8a84b;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #5a3e00;
+}
+
+/* Form buttons */
+.form-actions { display: flex; gap: 10px; margin-top: 24px; }
+.btn-create {
+  background: #b8892a;
+  color: #fff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.btn-create:hover { background: #9a7220; }
+.btn-clear {
+  background: #fff;
+  color: #444;
+  border: 1px solid #ccc;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn-clear:hover { background: #f5f3f0; }
+
+.error {
+  color: red;
+  font-size: 12px;
+  display: block;
+  margin-top: 4px;
+}
+
+/* Time Dropdown Specifics */
+.time-trigger {
+  padding-right: 0 !important;
+  position: relative;
+  overflow: hidden;
+  border-color: #ddd;
+  background: #fff;
+}
+.time-clock-icon {
+  background: #252525;
+  color: #fff;
+  width: 44px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 0;
+  top: 0;
+  pointer-events: none;
+}
+.time-dropdown {
+  max-height: 200px;
+  overflow-y: auto;
+}
+/* Scrollbar styling */
+.time-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+.time-dropdown::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 10px;
+}
+.time-dropdown .dropdown-item {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #333;
+}
