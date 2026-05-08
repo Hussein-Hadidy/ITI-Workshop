@@ -39,16 +39,6 @@ export const openApiSpec = {
           token: { type: 'string' },
         },
       },
-      ErrorResponse: {
-        type: 'object',
-        properties: {
-          message: { type: 'string' },
-          errors: {
-            type: 'object',
-            additionalProperties: { type: 'string' },
-          },
-        },
-      },
       UserResponse: {
         type: 'object',
         properties: {
@@ -114,25 +104,6 @@ export const openApiSpec = {
     },
   },
   paths: {
-    '/health': {
-      get: {
-        tags: ['Health'],
-        summary: 'Health check',
-        responses: {
-          '200': {
-            description: 'OK',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: { status: { type: 'string', example: 'ok' } },
-                },
-              },
-            },
-          },
-        },
-      },
-    },
     '/api/register': {
       post: {
         tags: ['Auth'],
@@ -148,12 +119,6 @@ export const openApiSpec = {
             description: 'User created',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/AuthResponse' } },
-            },
-          },
-          '400': {
-            description: 'Validation error',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
           },
         },
@@ -176,12 +141,6 @@ export const openApiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/AuthResponse' } },
             },
           },
-          '400': {
-            description: 'Validation error',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
         },
       },
     },
@@ -200,12 +159,6 @@ export const openApiSpec = {
                   items: { $ref: '#/components/schemas/UserResponse' },
                 },
               },
-            },
-          },
-          '400': {
-            description: 'Validation error',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
           },
         },
@@ -242,12 +195,6 @@ export const openApiSpec = {
                   items: { $ref: '#/components/schemas/UserWithAvailability' },
                 },
               },
-            },
-          },
-          '400': {
-            description: 'Validation error',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
           },
         },
@@ -294,12 +241,6 @@ export const openApiSpec = {
               },
             },
           },
-          '400': {
-            description: 'Validation error',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
-            },
-          },
         },
       },
       post: {
@@ -317,12 +258,6 @@ export const openApiSpec = {
             description: 'Event created',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/EventResponse' } },
-            },
-          },
-          '400': {
-            description: 'Validation error',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
           },
         },
@@ -344,12 +279,6 @@ export const openApiSpec = {
             description: 'Comment created',
             content: {
               'application/json': { schema: { $ref: '#/components/schemas/AddCommentRequest' } },
-            },
-          },
-          '400': {
-            description: 'Validation error',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
           },
         },
@@ -377,12 +306,6 @@ export const openApiSpec = {
                   items: { $ref: '#/components/schemas/CommentResponse' },
                 },
               },
-            },
-          },
-          '400': {
-            description: 'Validation error',
-            content: {
-              'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
             },
           },
         },
