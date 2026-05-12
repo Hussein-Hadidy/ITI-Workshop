@@ -80,15 +80,18 @@ async function submitComment() {
 
     if (response.ok) {
       closeCommentModal();
+      showToast('success', 'Message created Sucessfully');
     } else {
       const result = await response.json().catch(() => ({}));
       errorElement.textContent = result.message || "Failed to submit comment";
       errorElement.style.display = "block";
+      showToast('error', 'Failed to submit message');
     }
   } catch (e) {
     console.error("Error submitting comment:", e);
     errorElement.textContent = "Network error";
     errorElement.style.display = "block";
+    showToast('error', 'Failed to submit message');
   }
 }
 
