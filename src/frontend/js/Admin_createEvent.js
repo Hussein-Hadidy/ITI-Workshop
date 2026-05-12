@@ -42,7 +42,7 @@ function buildInviteDropdown() {
           (user.username || "Unknown") + ' - ' + (user.email || "") + 
         '</div>' +
       '</div>' +
-      (user.isAvailable !== false ? "" : '<span class="not-available-tag">Not Available</span>');
+      (user.isAvailable !== false ? "" : '<span class="not-available-tag">Not Available at this time</span>');
 
     if (user.isAvailable !== false) {
       (function(uid) {
