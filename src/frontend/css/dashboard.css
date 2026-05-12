@@ -379,4 +379,13 @@ textarea {
 .invited-username { font-weight: 600; font-size: 13px; color: #1a1a1a; }
 .invited-email    { font-size: 12px; color: #666; margin-top: 2px; }
 
+/* Error messages */
+.error-msg {
+  color: #ff4d4d;
+  font-size: 12px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  display: none;
+}
+
 
