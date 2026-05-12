@@ -42,7 +42,7 @@ function buildInviteDropdown() {
           (user.username || "Unknown") + ' - ' + (user.email || "") + 
         '</div>' +
       '</div>' +
-      (user.isAvailable !== false ? "" : '<span class="not-available-tag">Not Available</span>');
+      (user.isAvailable !== false ? "" : '<span class="not-available-tag">Not Available at this time</span>');
 
     if (user.isAvailable !== false) {
       (function(uid) {
@@ -229,14 +229,17 @@ async function submitNewEvent() {
 
     if (response.ok) {
       clearForm();
-      window.location.href = "Admin_dashboard.html";
+      showToast('success', 'Event Created Successfully');
+      setTimeout(() => {
+        window.location.href = "Admin_dashboard.html";
+      }, 3000);
     } else {
       const errorData = await response.json().catch(() => null);
-      alert("Failed to create event: " + (errorData && errorData.message ? errorData.message : response.statusText));
+      showToast('error', 'Failed To Create Event');
     }
   } catch (error) {
     console.error("Error creating event:", error);
-    alert("Network error occurred while creating event.");
+    showToast('error', 'Failed To Create Event');
   }
 }
 

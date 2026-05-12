@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Dashboard</title>
   <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/toaster.css">
 </head>
 
 <body>
@@ -57,7 +57,7 @@
   <div class="modal-content">
     <button class="modal-close" onclick="closeCommentModal()">&#x2715;</button>
     <textarea id="commentText" placeholder="your comment"></textarea>
-    <p id="commentError" style="color: red; font-size: 12px; margin: 5px 0; display: none;"></p>
+    <p id="commentError" class="error-msg"></p>
     <button onclick="submitComment()">Submit</button>
   </div>
 </div>
@@ -76,6 +76,7 @@
 <script src="js/event_renderer.js"></script>
 <script src="js/comments.js"></script>
 <script src="js/logout.js"></script>
+<script src="js/toaster.js"></script>
 <script src="js/standardUser_dashboard.js"></script>
 </body>
 </html>
