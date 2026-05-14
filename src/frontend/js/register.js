@@ -1,4 +1,5 @@
 /* =========================
+
    API FUNCTIONS
 ========================= */
 async function registerUser(data) {
@@ -111,9 +112,9 @@ if (regForm) {
       const decodedToken = JSON.parse(atob(token.split('.')[1]));
       const role = decodedToken.role;
       if (role && role.toLowerCase() === 'admin') {
-        window.location.href = "Admin_dashboard.html";
+        window.location.replace("Admin_dashboard.html");
       } else {
-        window.location.href = "standardUser_dashboard.html";
+        window.location.replace("standardUser_dashboard.html");
       }
 
     } catch (error) {

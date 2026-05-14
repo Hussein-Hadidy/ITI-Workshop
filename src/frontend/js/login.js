@@ -1,4 +1,5 @@
 /* =========================
+
    API FUNCTIONS
 ========================= */
 async function loginUser(data) {
@@ -54,9 +55,9 @@ if (loginForm) {
         const decodedToken = JSON.parse(atob(token.split('.')[1]));
         const role = decodedToken.role;
         if (role && role.toLowerCase() === 'admin') {
-          window.location.href = "Admin_dashboard.html";
+          window.location.replace("Admin_dashboard.html");
         } else {
-          window.location.href = "standardUser_dashboard.html";
+          window.location.replace("standardUser_dashboard.html");
         }
       } else {
         showError("loginPassError", result.message || "Login failed");
