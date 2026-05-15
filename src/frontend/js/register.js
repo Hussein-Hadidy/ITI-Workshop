@@ -7,11 +7,19 @@ async function registerUser(data) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   });
-  const result = await response.json();
+
   if (!response.ok) {
-    throw new Error(result.message || 'Registration failed');
+    const error = new Error();
+    error.status = response.status;
+    try {
+      const result = await response.json();
+      error.message = result.message || 'Registration failed';
+    } catch (e) {
+      error.message = 'Registration failed';
+    }
+    throw error;
   }
-  return result;
+  return await response.json();
 }
 
 /* =========================
@@ -123,7 +131,11 @@ if (regForm) {
       }, 2000);
 
     } catch (error) {
-      showToast('error', "Network error: Cannot connect to server.");
+      if (error.status === 409) {
+        showError("emailError", "This email is already registered");
+      } else {
+        showToast('error', "Unsucessful operation");
+      }
     }
   });
 

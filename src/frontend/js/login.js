@@ -7,11 +7,19 @@ async function loginUser(data) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   });
-  const result = await response.json();
+
   if (!response.ok) {
-    throw new Error(result.message || 'Login failed');
+    const error = new Error();
+    error.status = response.status;
+    try {
+      const result = await response.json();
+      error.message = result.message || 'Login failed';
+    } catch (e) {
+      error.message = 'Login failed';
+    }
+    throw error;
   }
-  return result;
+  return await response.json();
 }
 
 /* =========================
@@ -58,14 +66,12 @@ if (loginForm) {
         } else {
           window.location.replace("standardUser_dashboard.html");
         }
-      } else {
-        showError("loginPassError", "Please enter valid Credentials");
       }
     } catch (error) {
-      if (error instanceof TypeError) {
-        showToast('error', "Network error: Cannot connect to server.");
-      } else {
+      if (error.status === 401) {
         showError("loginPassError", "Please enter valid Credentials");
+      } else {
+        showToast('error', "Unsucessful operation");
       }
     }
   });

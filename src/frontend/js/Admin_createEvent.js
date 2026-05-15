@@ -171,7 +171,7 @@ async function updateInviteDropdown() {
       showToast('error', "Failed to fetch user availability");
     }
   } catch (error) {
-    showToast('error', "Network error: Cannot connect to server.");
+    showToast('error', "Unsucessful operation");
   }
 }
 
@@ -248,13 +248,13 @@ async function submitNewEvent() {
       showToast('success', 'Event Created Successfully');
       setTimeout(() => {
         window.location.href = "Admin_dashboard.html";
-      }, 3000);
+      }, 2000);
     } else {
       const errorData = await response.json().catch(() => null);
       showToast('error', 'Failed To Create Event');
     }
   } catch (error) {
-    showToast('error', "Network error: Cannot connect to server.");
+    showToast('error', "Unsucessful operation");
   }
 }
 
@@ -266,7 +266,6 @@ function clearForm() {
   buildTimeSlots(); 
   document.getElementById("inviteAllCheck").checked = false;
   selectedInvited = [];
-  currentSlotUsers = [];
   buildInviteDropdown();
   updateInviteLabel();
   updateSelectedPreview();
