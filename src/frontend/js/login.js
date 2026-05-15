@@ -1,5 +1,4 @@
 /* =========================
-
    API FUNCTIONS
 ========================= */
 async function loginUser(data) {
