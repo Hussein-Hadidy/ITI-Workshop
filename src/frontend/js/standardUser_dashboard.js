@@ -43,7 +43,7 @@ async function fetchEvents(dateFilter = "") {
       renderEvents(events, "events-list", false);
     }
   } catch (error) {
-    showToast('error', "Network error: Cannot connect to server.");
+    showToast('error', "Unsucessful operation");
   }
 }
 

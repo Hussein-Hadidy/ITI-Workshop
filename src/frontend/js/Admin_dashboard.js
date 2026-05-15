@@ -27,7 +27,7 @@ async function fetchAllUsers() {
       showToast('error', "Failed to fetch users");
     }
   } catch (error) {
-    showToast('error', "Network error: Cannot connect to server.");
+    showToast('error', "Unsucessful operation");
   }
 }
 
@@ -67,7 +67,7 @@ async function fetchEvents(dateFilter = "", usersFilter = "") {
       showToast('error', "Failed to fetch events");
     }
   } catch (error) {
-    showToast('error', "Network error: Cannot connect to server.");
+    showToast('error', "Unsucessful operation");
   }
 }
 
