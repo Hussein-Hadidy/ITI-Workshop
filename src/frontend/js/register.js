@@ -23,14 +23,15 @@ if (regForm) {
   regForm.addEventListener("submit", async function (e) {
     e.preventDefault();
 
-    clearErrors([
+    const errorIds = [
       "firstNameError",
       "lastNameError",
       "usernameError",
       "emailError",
       "passwordError",
       "confirmError"
-    ]);
+    ];
+    clearErrors(errorIds);
 
     const first = document.getElementById("firstName").value.trim();
     const last = document.getElementById("lastName").value.trim();
@@ -83,7 +84,7 @@ if (regForm) {
     }
 
     if (!confirm) {
-      showError("confirmError", "Please confirm password");
+      showError("confirmError", "Confirm Password is required");
       hasError = true;
     } else if (pass !== confirm) {
       showError("confirmError", "Passwords do not match");
@@ -102,6 +103,8 @@ if (regForm) {
         confirmPassword: confirm
       });
 
+      showToast('success', 'Registration Successful!');
+
       // Save session data (token and user info)
       if (result.token) localStorage.setItem('token', result.token);
       if (result.userId) localStorage.setItem('userId', result.userId);
@@ -110,14 +113,50 @@ if (regForm) {
       const token = localStorage.getItem('token');
       const decodedToken = JSON.parse(atob(token.split('.')[1]));
       const role = decodedToken.role;
-      if (role && role.toLowerCase() === 'admin') {
-        window.location.href = "Admin_dashboard.html";
-      } else {
-        window.location.href = "standardUser_dashboard.html";
-      }
+
+      setTimeout(() => {
+        if (role && role.toLowerCase() === 'admin') {
+          window.location.replace("Admin_dashboard.html");
+        } else {
+          window.location.replace("standardUser_dashboard.html");
+        }
+      }, 2000);
 
     } catch (error) {
-      showError("emailError", error.message || "Network error");
+      showToast('error', error.message || "Registration failed");
     }
+  });
+
+  // Real-time error clearing
+  const inputMap = {
+    "firstName": "firstNameError",
+    "lastName": "lastNameError",
+    "username": "usernameError",
+    "email": "emailError",
+    "password": "passwordError",
+    "confirm": "confirmError"
+  };
+
+  Object.keys(inputMap).forEach(inputId => {
+    const inputEl = document.getElementById(inputId);
+    if (inputEl) {
+      inputEl.addEventListener("input", function() {
+        if (this.value.trim() !== "") {
+          clearErrors([inputMap[inputId]]);
+        }
+      });
+    }
+  });
+
+  // Clear errors on reset
+  regForm.addEventListener("reset", function() {
+    clearErrors([
+      "firstNameError",
+      "lastNameError",
+      "usernameError",
+      "emailError",
+      "passwordError",
+      "confirmError"
+    ]);
   });
 }
