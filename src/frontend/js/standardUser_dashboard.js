@@ -41,11 +41,9 @@ async function fetchEvents(dateFilter = "") {
     if (response.ok) {
       events = await response.json();
       renderEvents(events, "events-list", false);
-    } else {
-      console.error("Failed to fetch events:", response.statusText);
     }
   } catch (error) {
-    console.error("Error fetching events:", error);
+    showToast('error', "Network error: Cannot connect to server.");
   }
 }
 

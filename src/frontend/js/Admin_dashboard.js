@@ -24,10 +24,10 @@ async function fetchAllUsers() {
       allUsers = await response.json();
       populateUserFilter();
     } else {
-      console.error("Failed to fetch users:", response.statusText);
+      showToast('error', "Failed to fetch users");
     }
   } catch (error) {
-    console.error("Error fetching users:", error);
+    showToast('error', "Network error: Cannot connect to server.");
   }
 }
 
@@ -64,10 +64,10 @@ async function fetchEvents(dateFilter = "", usersFilter = "") {
       events = await response.json();
       renderEvents(events, "events-list", true);
     } else {
-      console.error("Failed to fetch events:", response.statusText);
+      showToast('error', "Failed to fetch events");
     }
   } catch (error) {
-    console.error("Error fetching events:", error);
+    showToast('error', "Network error: Cannot connect to server.");
   }
 }
 

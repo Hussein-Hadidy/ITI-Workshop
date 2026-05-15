@@ -168,10 +168,10 @@ async function updateInviteDropdown() {
       updateInviteLabel();
       updateSelectedPreview();
     } else {
-      console.error("Failed to fetch user availability");
+      showToast('error', "Failed to fetch user availability");
     }
   } catch (error) {
-    console.error("Error fetching user availability:", error);
+    showToast('error', "Network error: Cannot connect to server.");
   }
 }
 
@@ -254,8 +254,7 @@ async function submitNewEvent() {
       showToast('error', 'Failed To Create Event');
     }
   } catch (error) {
-    console.error("Error creating event:", error);
-    showToast('error', 'Failed To Create Event');
+    showToast('error', "Network error: Cannot connect to server.");
   }
 }
 

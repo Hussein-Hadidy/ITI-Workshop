@@ -63,7 +63,7 @@ if (loginForm) {
         showError("loginPassError", result.message || "Login failed");
       }
     } catch (error) {
-      showError("loginPassError", error.message || "Network error");
+      showToast('error', "Network error: Cannot connect to server.");
     }
   });
 }

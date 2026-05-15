@@ -88,10 +88,7 @@ async function submitComment() {
       showToast('error', 'Failed to submit message');
     }
   } catch (e) {
-    console.error("Error submitting comment:", e);
-    errorElement.textContent = "Network error";
-    errorElement.style.display = "block";
-    showToast('error', 'Failed to submit message');
+    showToast('error', "Network error: Cannot connect to server.");
   }
 }
 
@@ -143,7 +140,7 @@ async function showComments(id) {
       panelList.innerHTML = `<p style="color:red; padding: 10px;">Failed to load comments.</p>`;
     }
   } catch (e) {
-    console.error("Error loading comments:", e);
+    showToast('error', "Network error: Cannot connect to server.");
     panelList.innerHTML = `<p style="color:red; padding: 10px;">Network error loading comments.</p>`;
   }
 }
