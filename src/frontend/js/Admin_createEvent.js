@@ -401,6 +401,14 @@ function updateMinTime() {
 // EVENT LISTENERS
 // ============================================================
 
+document.getElementById("newDate").addEventListener("keydown", function(e) {
+  e.preventDefault();
+});
+
+document.getElementById("newDate").addEventListener("paste", function(e) {
+  e.preventDefault();
+});
+
 document.getElementById("newDate").addEventListener("change", function() {
   buildTimeSlots();
   updateInviteDropdown();
