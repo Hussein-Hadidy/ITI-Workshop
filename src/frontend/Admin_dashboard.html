@@ -74,10 +74,13 @@
 <!-- COMMENT MODAL -->
 <div class="modal" id="commentModal">
   <div class="modal-content">
+    <div class="modal-header">
+      <h3>Add Comment</h3>
+      <button class="modal-close" onclick="closeCommentModal()">&#x2715;</button>
+    </div>
     <textarea id="commentText" placeholder="your comment"></textarea>
     <p id="commentError" class="error-msg"></p>
     <button onclick="submitComment()">Submit</button>
-    <button class="modal-close" onclick="closeCommentModal()">&#x2715;</button>
   </div>
 </div>
 
@@ -96,7 +99,7 @@
 <div class="comments-panel" id="invitedPanel">
   <div class="comments-panel-content" style="width:520px">
     <div class="comments-panel-header">
-      <h3>InvitedUsers</h3>
+      <h3>Invited Users</h3>
       <button class="panel-close" onclick="closeInvitedPanel()">&#x2715;</button>
     </div>
     <div class="invited-panel-list" id="invitedPanelList"></div>

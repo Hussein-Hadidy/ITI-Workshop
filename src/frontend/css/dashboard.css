@@ -277,26 +277,13 @@ body {
   border-radius: 10px;
   position: relative;
 }
-.modal-close {
-  position: absolute;
-  bottom: 14px;
-  right: 14px;
-  font-size: 20px;
-  font-weight: bold;
-  cursor: pointer;
-  color: #555;
-  background: none;
-  border: none;
-  line-height: 1;
-}
-.modal-close:hover { color: #000; }
 textarea {
   width: 100%;
   height: 80px;
   margin-bottom: 10px;
   box-sizing: border-box;
+  resize: vertical;
 }
-
 
 /* ============================================================
    COMMENTS PANEL
@@ -310,7 +297,7 @@ textarea {
   z-index: 1000;
 }
 .comments-panel-content {
-  background: #d6d2cd;
+  background: #d9d7d4;
   width: 340px;
   max-height: 80vh;
   margin: 60px auto;
@@ -319,29 +306,37 @@ textarea {
   display: flex;
   flex-direction: column;
 }
-.comments-panel-header {
+/* ============================================================
+   SHARED MODAL/PANEL HEADER
+   ============================================================ */
+.modal-header, .comments-panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #d0ccc7;
+  padding-bottom: 8px;
+}
+/* Panels have specific padding */
+.comments-panel-header {
   padding: 16px 18px 10px;
-  background: #d6d2cd;
+  margin-bottom: 0;
 }
-.comments-panel-header h3 {
+.modal-header h3, .comments-panel-header h3 {
   margin: 0;
-  font-size: 17px;
-  font-weight: bold;
-  color: #1a1a1a;
+  font-size: 16px;
+  color: #333;
 }
-.panel-close {
-  background: none;
-  border: none;
-  font-size: 20px;
+.modal-close, .panel-close {
+  font-size: 22px;
   font-weight: bold;
   cursor: pointer;
-  color: #444;
+  color: #666;
+  background: none;
+  border: none;
   line-height: 1;
 }
-.panel-close:hover { color: #000; }
+.modal-close:hover, .panel-close:hover { color: #000; }
 .comments-panel-list {
   padding: 10px 14px 16px;
   overflow-y: auto;
@@ -403,4 +398,4 @@ textarea {
   display: none;
 }
 
-
+
