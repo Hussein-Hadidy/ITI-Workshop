@@ -60,10 +60,14 @@ if (loginForm) {
           window.location.replace("standardUser_dashboard.html");
         }
       } else {
-        showError("loginPassError", result.message || "Login failed");
+        showError("loginPassError", "Please enter valid Credentials");
       }
     } catch (error) {
-      showToast('error', "Network error: Cannot connect to server.");
+      if (error instanceof TypeError) {
+        showToast('error', "Network error: Cannot connect to server.");
+      } else {
+        showError("loginPassError", "Please enter valid Credentials");
+      }
     }
   });
 }
