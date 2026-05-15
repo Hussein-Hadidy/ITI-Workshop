@@ -103,6 +103,8 @@ if (regForm) {
         confirmPassword: confirm
       });
 
+      showToast('success', 'Registration Successful!');
+
       // Save session data (token and user info)
       if (result.token) localStorage.setItem('token', result.token);
       if (result.userId) localStorage.setItem('userId', result.userId);
@@ -111,14 +113,17 @@ if (regForm) {
       const token = localStorage.getItem('token');
       const decodedToken = JSON.parse(atob(token.split('.')[1]));
       const role = decodedToken.role;
-      if (role && role.toLowerCase() === 'admin') {
-        window.location.replace("Admin_dashboard.html");
-      } else {
-        window.location.replace("standardUser_dashboard.html");
-      }
+
+      setTimeout(() => {
+        if (role && role.toLowerCase() === 'admin') {
+          window.location.replace("Admin_dashboard.html");
+        } else {
+          window.location.replace("standardUser_dashboard.html");
+        }
+      }, 2000);
 
     } catch (error) {
-      showError("emailError", error.message || "Network error");
+      showToast('error', error.message || "Registration failed");
     }
   });
 
