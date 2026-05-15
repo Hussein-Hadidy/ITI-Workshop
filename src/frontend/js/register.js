@@ -123,7 +123,7 @@ if (regForm) {
       }, 2000);
 
     } catch (error) {
-      showToast('error', error.message || "Registration failed");
+      showToast('error', "Network error: Cannot connect to server.");
     }
   });
 
