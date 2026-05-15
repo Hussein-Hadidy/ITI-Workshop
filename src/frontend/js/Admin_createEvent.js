@@ -259,14 +259,22 @@ async function submitNewEvent() {
 }
 
 function clearForm() {
-  document.getElementById("newDesc").value          = "";
+  document.getElementById("newDesc").value = "";
+  
+  const dateInput = document.getElementById("newDate");
+  if (dateInput) dateInput.value = "";
   updateMinDate();
-  document.getElementById("newTime").value          = "09:00";
-  document.getElementById("timeLabel").textContent  = "09:00 AM";
+
+  const timeInput = document.getElementById("newTime");
+  const timeLabel = document.getElementById("timeLabel");
+  if (timeInput) timeInput.value = "";
+  if (timeLabel) timeLabel.textContent = "Select Time";
+
   buildTimeSlots(); 
+  updateInviteDropdown();
+
   document.getElementById("inviteAllCheck").checked = false;
   selectedInvited = [];
-  buildInviteDropdown();
   updateInviteLabel();
   updateSelectedPreview();
   highlightSelected();
