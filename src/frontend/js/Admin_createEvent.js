@@ -70,6 +70,7 @@ function toggleUserSelection(userId) {
   updateInviteLabel();
   updateSelectedPreview();
   highlightSelected();
+  clearErrors(['error-invitedUsers']);
 }
 
 function highlightSelected() {
@@ -132,6 +133,7 @@ function toggleInviteAll() {
   updateInviteLabel();
   updateSelectedPreview();
   highlightSelected();
+  clearErrors(['error-invitedUsers']);
 }
 
 async function updateInviteDropdown() {
@@ -183,11 +185,30 @@ async function submitNewEvent() {
   let time = document.getElementById("newTime").value;
   let inviteAll = document.getElementById("inviteAllCheck").checked;
 
-  // TODO: make the validation more user-friendly
-  if (desc === "" || date === "" || time === "") {
-    alert("Please fill in Description, Date and Time.");
-    return;
+  // Validate fields
+  let isValid = true;
+  const errorIds = ['error-newDesc', 'error-newDate', 'error-newTime', 'error-invitedUsers'];
+  clearErrors(errorIds);
+
+  if (desc === "") {
+    showError("error-newDesc", "Description is required");
+    isValid = false;
   }
+  if (date === "") {
+    showError("error-newDate", "Date is required");
+    isValid = false;
+  }
+  if (time === "") {
+    showError("error-newTime", "Time is required");
+    isValid = false;
+  }
+
+  if (selectedInvited.length === 0 && !inviteAll) {
+    showError("error-invitedUsers", "Invited Users is required");
+    isValid = false;
+  }
+
+  if (!isValid) return;
 
   const now = new Date();
   const chosenDateTime = new Date(`${date}T${time}`);
@@ -196,11 +217,6 @@ async function submitNewEvent() {
     console.error(`Validation failed: Selected time ${date} ${time} is in the past.`);
   }
 
-  // TODO: make the validation more user-friendly
-  if (selectedInvited.length === 0 && !inviteAll) {
-    alert("Please invite at least one user.");
-    return;
-  }
 
   // TODO: make the validation more user-friendly
   const token = localStorage.getItem("token");
@@ -245,7 +261,7 @@ async function submitNewEvent() {
 
 function clearForm() {
   document.getElementById("newDesc").value          = "";
-  document.getElementById("newDate").value          = "";
+  updateMinDate();
   document.getElementById("newTime").value          = "09:00";
   document.getElementById("timeLabel").textContent  = "09:00 AM";
   buildTimeSlots(); 
@@ -257,6 +273,7 @@ function clearForm() {
   updateSelectedPreview();
   highlightSelected();
   document.getElementById("inviteDropdown").style.display = "none";
+  clearErrors(['error-newDesc', 'error-newDate', 'error-newTime', 'error-invitedUsers']);
 }
 
 // ============================================================
@@ -266,7 +283,13 @@ function clearForm() {
 function updateMinDate() {
   const now = new Date();
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  document.getElementById("newDate").setAttribute("min", todayStr);
+  const dateInput = document.getElementById("newDate");
+  if (dateInput) {
+    dateInput.setAttribute("min", todayStr);
+    if (!dateInput.value) {
+      dateInput.value = todayStr;
+    }
+  }
 }
 
 function toggleTimeDropdown() {
@@ -284,6 +307,7 @@ function selectTimeSlot(val, display) {
   document.getElementById("timeDropdown").style.display = "none";
   updateInviteDropdown();
   updateMinTime();
+  clearErrors(['error-newTime']);
 }
 
 
@@ -380,9 +404,19 @@ function updateMinTime() {
 document.getElementById("newDate").addEventListener("change", function() {
   buildTimeSlots();
   updateInviteDropdown();
+  clearErrors(['error-newDate']);
 });
 
-document.getElementById("newTime").addEventListener("change", updateInviteDropdown);
+document.getElementById("newTime").addEventListener("change", function() {
+  updateInviteDropdown();
+  clearErrors(['error-newTime']);
+});
+
+document.getElementById("newDesc").addEventListener("input", function() {
+  if (this.value.trim() !== "") {
+    clearErrors(['error-newDesc']);
+  }
+});
 
 document.addEventListener("click", function(e) {
   let wrapper = document.getElementById("inviteDropdownWrapper");

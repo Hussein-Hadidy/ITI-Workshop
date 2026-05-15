@@ -51,9 +51,11 @@
 
         <label class="form-label">DESCRIPTION</label>
         <input type="text" id="newDesc" class="form-input" placeholder="e.g. Q2 Planning Meeting">
+        <span id="error-newDesc" class="error"></span>
 
         <label class="form-label">DATE</label>
         <input type="date" id="newDate" class="form-input">
+        <span id="error-newDate" class="error"></span>
 
         <label class="form-label">TIME</label>
         <div class="custom-select-wrapper" id="timeDropdownWrapper">
@@ -68,6 +70,7 @@
           </div>
           <input type="hidden" id="newTime" value="">
         </div>
+        <span id="error-newTime" class="error"></span>
 
         <label class="form-label">INVITE</label>
         <div class="custom-select-wrapper" id="inviteDropdownWrapper">
@@ -79,6 +82,7 @@
             <!-- populated by JS -->
           </div>
         </div>
+        <span id="error-invitedUsers" class="error"></span>
 
         <div class="invite-all-row">
           <label class="invite-all-label">
@@ -103,6 +107,7 @@
 <script src="js/event_renderer.js"></script>
 <script src="js/logout.js"></script>
 <script src="js/toaster.js"></script>
+<script src="js/utility.js"></script>
 <script src="js/Admin_createEvent.js"></script>
 </body>
 </html>
