@@ -23,14 +23,15 @@ if (regForm) {
   regForm.addEventListener("submit", async function (e) {
     e.preventDefault();
 
-    clearErrors([
+    const errorIds = [
       "firstNameError",
       "lastNameError",
       "usernameError",
       "emailError",
       "passwordError",
       "confirmError"
-    ]);
+    ];
+    clearErrors(errorIds);
 
     const first = document.getElementById("firstName").value.trim();
     const last = document.getElementById("lastName").value.trim();
@@ -83,7 +84,7 @@ if (regForm) {
     }
 
     if (!confirm) {
-      showError("confirmError", "Please confirm password");
+      showError("confirmError", "Confirm Password is required");
       hasError = true;
     } else if (pass !== confirm) {
       showError("confirmError", "Passwords do not match");
@@ -119,5 +120,38 @@ if (regForm) {
     } catch (error) {
       showError("emailError", error.message || "Network error");
     }
+  });
+
+  // Real-time error clearing
+  const inputMap = {
+    "firstName": "firstNameError",
+    "lastName": "lastNameError",
+    "username": "usernameError",
+    "email": "emailError",
+    "password": "passwordError",
+    "confirm": "confirmError"
+  };
+
+  Object.keys(inputMap).forEach(inputId => {
+    const inputEl = document.getElementById(inputId);
+    if (inputEl) {
+      inputEl.addEventListener("input", function() {
+        if (this.value.trim() !== "") {
+          clearErrors([inputMap[inputId]]);
+        }
+      });
+    }
+  });
+
+  // Clear errors on reset
+  regForm.addEventListener("reset", function() {
+    clearErrors([
+      "firstNameError",
+      "lastNameError",
+      "usernameError",
+      "emailError",
+      "passwordError",
+      "confirmError"
+    ]);
   });
 }
