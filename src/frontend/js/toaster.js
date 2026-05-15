@@ -1,4 +1,4 @@
-function showToast(type, message, duration = 5000) {
+function showToast(type, message, duration = 2000) {
     let container = document.getElementById('toast-container');
     if (!container) {
         container = document.createElement('div');

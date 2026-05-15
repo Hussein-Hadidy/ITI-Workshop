@@ -248,7 +248,7 @@ async function submitNewEvent() {
       showToast('success', 'Event Created Successfully');
       setTimeout(() => {
         window.location.href = "Admin_dashboard.html";
-      }, 3000);
+      }, 2000);
     } else {
       const errorData = await response.json().catch(() => null);
       showToast('error', 'Failed To Create Event');
