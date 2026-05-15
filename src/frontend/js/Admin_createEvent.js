@@ -266,7 +266,6 @@ function clearForm() {
   buildTimeSlots(); 
   document.getElementById("inviteAllCheck").checked = false;
   selectedInvited = [];
-  currentSlotUsers = [];
   buildInviteDropdown();
   updateInviteLabel();
   updateSelectedPreview();
